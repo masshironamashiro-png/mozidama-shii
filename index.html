@@ -188,7 +188,7 @@
 <body class="min-h-screen flex items-center justify-center p-1.5 sm:p-3">
 
   <!-- 携帯デジタルペット筐体 -->
-  <div class="pet-device w-full max-w-md p-2.5 sm:p-4 flex flex-col gap-2">
+  <div id="pet-device-root" class="pet-device w-full max-w-md p-2.5 sm:p-4 flex flex-col gap-2">
 
     <!-- トップヘッダー：ロゴ＆入力モード切替＆音 -->
     <div class="flex items-center justify-between px-1">
@@ -224,6 +224,7 @@
         <div class="bg-white/95 border-2 border-slate-900 rounded-xl p-2 shadow-sm">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-1 flex-wrap">
+              <span id="home-gen-badge" class="bg-slate-900 text-amber-300 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md">第1代</span>
               <span id="home-stage-badge" class="bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">タマゴ</span>
               <span id="home-attr-badge" class="bg-slate-200 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-md">むぞくせい</span>
               <span class="bg-sky-100 text-sky-800 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md">Lv.<span id="home-level">1</span></span>
@@ -580,17 +581,17 @@
 
             <div class="bg-white/90 border border-indigo-300 rounded-lg p-1.5">
               <div class="flex items-center justify-between mb-0.5">
-                <span class="text-[10px] font-extrabold text-indigo-700">キミのじゅもん：</span>
+                <span class="text-[10px] font-extrabold text-indigo-700">キミのじゅもん（ひらがな＋数字）：</span>
                 <button onclick="copyMyJumon()" class="bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded active:scale-95">
                   📋 コピー
                 </button>
               </div>
               <input id="my-jumon-output" type="text" readonly
-                class="w-full bg-slate-100 border border-slate-300 rounded px-2 py-0.5 text-[11px] font-mono text-slate-800 select-all" />
+                class="w-full bg-slate-100 border border-slate-300 rounded px-2 py-0.5 text-xs font-extrabold text-slate-900 select-all" />
             </div>
 
             <div class="flex gap-1">
-              <input id="friend-jumon-input" type="text" placeholder="友だちのじゅもん(モジ-〇〇)を貼り付け"
+              <input id="friend-jumon-input" type="text" placeholder="じゅもん(例:ひのしぃ3)を入力"
                 class="flex-1 bg-white border-2 border-slate-900 rounded-lg px-2 py-1 text-[11px] font-bold focus:outline-none focus:border-indigo-500" />
               <button onclick="startJumonBattle()" class="btn-3d bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold px-2 py-1 rounded-lg text-[11px] shrink-0">
                 対戦!
@@ -606,7 +607,7 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <div class="font-extrabold text-xs sm:text-sm text-amber-950">🤖 3. 協力リレーレイド（対ロボダマ）</div>
-                <div class="text-[10px] text-amber-800">1台を順番に回して特訓メカ『ロボダマ』を撃破！報酬で💠ギガチップ！</div>
+                <div class="text-[10px] text-amber-800">1人10秒ずつ交代して連打！特訓メカ『ロボダマ』を撃破しよう！</div>
               </div>
             </div>
             <div class="flex items-center gap-1.5">
@@ -627,7 +628,7 @@
           <div class="grid grid-cols-2 gap-1.5">
             <button onclick="openRelaySetup('versus')" class="btn-3d bg-sky-200 hover:bg-sky-300 rounded-xl p-2 text-left">
               <div class="font-extrabold text-xs text-sky-950">🔄 4. 交互リレー対戦</div>
-              <div class="text-[10px] text-sky-800 leading-tight mt-0.5">2人入力後にアニメ激突！相性＆攻守反映HP戦</div>
+              <div class="text-[10px] text-sky-800 leading-tight mt-0.5">HP非表示10秒リレー！相互攻撃＆決着演出</div>
             </button>
             <button onclick="startShareBattle()" class="btn-3d bg-emerald-200 hover:bg-emerald-300 rounded-xl p-2 text-left">
               <div class="font-extrabold text-xs text-emerald-950">👥 5. おすそわけ早打ち</div>
@@ -674,12 +675,12 @@
           </button>
         </div>
 
-        <!-- ドット絵バトルアリーナ（ひとり攻防ミックス / じゅもん対戦 / 協力リレーレイド / 交互リレー対戦 共通） -->
+        <!-- ドット絵バトルアリーナ（途中入力文字は下に集約し、アリーナは純粋なステージに！） -->
         <div id="arena-battle-view" class="hidden flex-1 flex flex-col justify-between">
           <!-- 上部：HP＆キャラクター対峙フィールド -->
           <div class="bg-slate-900 text-white border-2 border-slate-900 rounded-xl p-2 relative overflow-hidden">
-            <!-- HPバー -->
-            <div class="grid grid-cols-2 gap-2 mb-1.5 relative z-10">
+            <!-- HPバー（交互リレー対戦では数値・ゲージを伏せてドキドキ感UP） -->
+            <div id="arena-hp-bars-row" class="grid grid-cols-2 gap-2 mb-1.5 relative z-10">
               <div>
                 <div class="flex justify-between text-[10px] font-extrabold text-sky-300">
                   <span id="arena-left-name" class="truncate">じぶん</span>
@@ -701,7 +702,13 @@
               </div>
             </div>
 
-            <!-- ドット絵対峙ステージ -->
+            <!-- 交互リレー対戦用：HP非表示のネームプレート -->
+            <div id="arena-hidden-hp-row" class="hidden grid grid-cols-2 gap-2 mb-1.5 relative z-10 text-[10px] font-extrabold">
+              <div class="bg-slate-800 border border-sky-500/50 rounded px-2 py-0.5 text-sky-300 truncate" id="arena-hid-left">🔵 1P</div>
+              <div class="bg-slate-800 border border-rose-500/50 rounded px-2 py-0.5 text-rose-300 truncate text-right" id="arena-hid-right">🔴 2P</div>
+            </div>
+
+            <!-- ドット絵対峙ステージ（純粋なアニメーションステージ） -->
             <div class="relative h-24 rounded-lg bg-gradient-to-b from-indigo-950 via-slate-800 to-emerald-950 border border-slate-700 flex items-center justify-between px-5 overflow-hidden">
               <div class="absolute inset-0 opacity-20" style="background-image: linear-gradient(#38bdf8 1px, transparent 1px), linear-gradient(90deg, #38bdf8 1px, transparent 1px); background-size: 16px 16px;"></div>
 
@@ -725,7 +732,7 @@
 
             <!-- 制限時間＆逃げる -->
             <div class="flex items-center gap-2 mt-1.5 relative z-10">
-              <span class="text-[10px] font-bold text-amber-300 shrink-0">じかん</span>
+              <span id="arena-timer-label" class="text-[10px] font-bold text-amber-300 shrink-0">じかん</span>
               <div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
                 <div id="arena-time-bar" class="h-full bg-amber-400 transition-all duration-100" style="width: 100%"></div>
               </div>
@@ -733,7 +740,7 @@
             </div>
           </div>
 
-          <!-- 中央：漢字お題カード（リレー交代オーバーレイ対応） -->
+          <!-- 中央：漢字お題＆入力途中の文字エリア（操作エリア側へ集約） -->
           <div id="arena-word-box" class="my-1.5 flex-1 bg-white border-2 border-slate-900 rounded-xl p-2 flex flex-col items-center justify-center text-center relative">
             <div id="arena-role-banner" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-200 text-slate-900 border border-slate-900 mb-0.5">
               自分のとくい漢字で攻撃！
@@ -750,9 +757,9 @@
             <div id="relay-pass-overlay" class="hidden absolute inset-0 bg-slate-900/95 text-white rounded-lg z-30 flex flex-col items-center justify-center p-3 text-center">
               <div class="text-2xl mb-1">📱👉</div>
               <div id="relay-pass-title" class="font-pixel text-base text-amber-300 font-bold">つぎのひとに わたしてね！</div>
-              <p id="relay-pass-desc" class="text-xs text-sky-200 mt-1 mb-3">2Pのターンだよ！準備ができたらボタンを押そう！</p>
+              <p id="relay-pass-desc" class="text-xs text-sky-200 mt-1 mb-3">10秒以内にたくさん入力しよう！</p>
               <button onclick="confirmRelayPass()" class="btn-3d bg-emerald-400 text-slate-900 font-extrabold px-5 py-2 rounded-xl text-xs">
-                じゅんびOK！ ▶
+                10秒スタート！ ▶
               </button>
             </div>
           </div>
@@ -796,21 +803,25 @@
         </div>
       </div>
 
-      <!-- ==================== 画面7：ずかん（全27種＆食べた漢字） ==================== -->
+      <!-- ==================== 画面7：ずかん（全27種・食べた漢字・きろく） ==================== -->
       <div id="screen-dex" class="hidden flex-1 flex flex-col justify-between p-2.5 sm:p-3 z-10 overflow-hidden">
         <div class="flex items-center justify-between mb-2">
           <h2 class="font-pixel text-lg font-bold text-slate-900">📖 モジダマしぃ〜図鑑</h2>
           <span id="dex-progress-badge" class="bg-emerald-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">1 / 27 発見</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5 mb-2">
+        <div class="grid grid-cols-3 gap-1 mb-2">
           <button id="dex-sub-creatures" onclick="switchDexSubTab('creatures')"
-            class="border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-amber-300 text-slate-900">
-            👾 モジダマしぃ (全27種)
+            class="border-2 border-slate-900 rounded-lg py-1 text-[11px] font-extrabold bg-amber-300 text-slate-900">
+            👾 モジダマ(27)
           </button>
           <button id="dex-sub-kanji" onclick="switchDexSubTab('kanji')"
-            class="border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-white text-slate-600">
-            🀄 たべた漢字 (<span id="dex-kanji-total">0</span>/<span id="dex-kanji-max">210</span>)
+            class="border-2 border-slate-900 rounded-lg py-1 text-[11px] font-extrabold bg-white text-slate-600">
+            🀄 漢字(<span id="dex-kanji-total">0</span>/<span id="dex-kanji-max">210</span>)
+          </button>
+          <button id="dex-sub-history" onclick="switchDexSubTab('history')"
+            class="border-2 border-slate-900 rounded-lg py-1 text-[11px] font-extrabold bg-white text-slate-600">
+            📜 きろく(<span id="dex-history-total">0</span>)
           </button>
         </div>
 
@@ -833,11 +844,14 @@
           </div>
           <div id="dex-kanji-list" class="flex flex-wrap gap-1.5"></div>
         </div>
+
+        <!-- そだてたきろく（育成履歴・じゅもん一覧） -->
+        <div id="dex-history-container" class="hidden flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
       </div>
 
       <!-- カスタムモーダルダイアログ（図鑑詳細では動くドット絵Canvas表示！） -->
       <div id="custom-modal" class="hidden absolute inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
-        <div class="bg-white border-4 border-slate-900 rounded-2xl p-4 max-w-xs w-full text-center shadow-xl animate-pop">
+        <div id="modal-box-card" class="bg-white border-4 border-slate-900 rounded-2xl p-4 max-w-xs w-full text-center shadow-xl animate-pop">
           <div id="modal-icon" class="text-3xl mb-1">✨</div>
           <div id="modal-sprite-wrap" class="hidden my-1 flex justify-center">
             <div class="bg-sky-100 border-2 border-slate-900 rounded-2xl p-2 inline-block">
@@ -847,7 +861,7 @@
           <h3 id="modal-title" class="font-pixel text-lg font-bold text-slate-900">タイトル</h3>
           <div id="modal-stats-row" class="hidden justify-center gap-2 my-1 text-[11px] font-extrabold"></div>
           <p id="modal-message" class="text-xs text-slate-600 mt-1.5 mb-3 leading-relaxed whitespace-pre-line">メッセージ</p>
-          <div id="modal-buttons" class="flex gap-2 justify-center">
+          <div id="modal-buttons" class="flex flex-wrap gap-2 justify-center">
             <button onclick="closeModal()" class="btn-3d bg-sky-400 text-slate-900 font-extrabold px-5 py-1.5 rounded-xl text-xs">OK</button>
           </div>
         </div>
@@ -1365,7 +1379,6 @@ const SPRITES = {
       "..KYYK....KYYK..",".KYYYK....KYYYK.",".KKKKK....KKKKK.","................"
     ]
   ],
-  // 23. 合体進化（火×木）：カジュウしぃ
   kajuushii: [
     [
       "....RRRRGGGG....","...ROYYRGLLLG...","..KROYYRGLLLLK..",".KKKKKKKKKKKKKK.",
@@ -1380,7 +1393,6 @@ const SPRITES = {
       "....KYYYK....KKK",".....KKK........","................","................"
     ]
   ],
-  // 24. 合体進化（水×金）：ヒョウガしぃ
   hyougashii: [
     [
       "....II....II....","...KIIK..KIIK...","..KIIIIKKIIIIK..",".KKKKKKKKKKKKKK.",
@@ -1395,7 +1407,6 @@ const SPRITES = {
       "....KSSSK..KSSSK","..KIIIIK....KIII","..KKKKKK....KKKK","................"
     ]
   ],
-  // 25. 合体進化（ふしぎ×その他）：ニジガミしぃ
   nijigamishii: [
     [
       "...RRYYGGCCPP...","..RYYGGCCPPYYR..",".KKKKKKKKKKKKKK.","KWWWWWWWWWWWWWWK",
@@ -1410,7 +1421,6 @@ const SPRITES = {
       "..KPPPPPPPPPPK..","...KKKKKKKKKK...","................","................"
     ]
   ],
-  // 26. レイドギガチップ進化（金×機械）：ギガカネしぃ
   gigakaneshii: [
     [
       "....YYYYYYYY....","...KYYYYYYYYK...","..KKKKKKKKKKKK..",".KSSSSSSSSSSSSK.",
@@ -1425,7 +1435,6 @@ const SPRITES = {
       ".KSSSK....KSSSK.",".KSSSK....KSSSK.","KYYYYYK..KYYYYYK","KKKKKKK..KKKKKKK"
     ]
   ],
-  // 27. レイドギガチップ進化（究極調和）：オメガダマしぃ
   omegadamashii: [
     [
       "..YY..RRRR..YY..",".KYYKKROOORKYYK.","KYYYYKROYYORKYYK","KYYKKKKKKKKKKYYK",
@@ -1440,7 +1449,6 @@ const SPRITES = {
       "....KDDDDDDK....","..KYYK....KYYK..",".KYYYK....KYYYK.",".KKKKK....KKKKK."
     ]
   ],
-  // レイドボス専用メカ：ロボダマ（図鑑外）
   robodama: [
     [
       "......RRRR......",".....KRRRRK.....","...KKKKKKKKKK...","..KSSSSSSSSSSK..",
@@ -1459,195 +1467,194 @@ const SPRITES = {
 
 /**
  * ============================================================================
- * 3. 全27種モンスター図鑑＆パラメーター定義（ATK/DEF/SPD）
+ * 3. 全27種モンスター図鑑＆パラメーター定義（ATK/DEF/SPD ＋ じゅもんひらがな）
  * ============================================================================
  */
 const CREATURES = {
   egg: {
-    id: 'egg', name: 'モジダマ', stage: 'タマゴ', attr: 'none', attrLabel: 'むぞくせい', nextExp: 90,
+    id: 'egg', name: 'モジダマ', jCode: 'もじ', stage: 'タマゴ', attr: 'none', attrLabel: 'むぞくせい', nextExp: 90,
     atk: 10, def: 10, spd: 10,
     desc: '言葉のタマシイがやどったふしぎなタマゴ。漢字ごはんやなでなでで生まれるよ！',
     hint: 'さいしょのすがた',
     speeches: ['「モジモジ… 中からことばの音が聞こえるよ！」', '「コトッ… 漢字ごはんを食べてみたいな〜」', '「ポカポカ… なでてくれると嬉しいな♪」']
   },
   pikoshii: {
-    id: 'pikoshii', name: 'ピコしぃ', stage: '幼年期', attr: 'none', attrLabel: 'データ型', nextExp: 180,
+    id: 'pikoshii', name: 'ピコしぃ', jCode: 'ぴこ', stage: '幼年期', attr: 'none', attrLabel: 'データ型', nextExp: 180,
     atk: 18, def: 16, spd: 20,
     desc: '生まれたばかりの元気な電脳ペット。食べる漢字のぞくせいや、なでなで回数で進化先が変わる！',
     hint: 'モジダマから誕生',
     speeches: ['「ピコッ！ 漢字って甘くておいしいね！」', '「どんなぞくせいの漢字を食べようかな？」', '「ピコピコ♪ いっぱいなでてくれてありがとう！」']
   },
   hinoshii: {
-    id: 'hinoshii', name: 'ヒノしぃ', stage: '成長期', attr: 'fire', attrLabel: '🔥 火・光', nextExp: 320,
+    id: 'hinoshii', name: 'ヒノしぃ', jCode: 'ひの', stage: '成長期', attr: 'fire', attrLabel: '🔥 火・光', nextExp: 320,
     atk: 34, def: 22, spd: 30,
     desc: 'あたまの炎がチャームポイントの攻撃型。太陽や炎の漢字を食べて元気に燃えている！',
     hint: '「火・光」の漢字を多く食べると進化',
     speeches: ['「メラメラ！ 今日も元気いっぱいだぜ！」', '「もっと熱い漢字をガツンと食べさせてくれ！」', '「へへっ、なでられると頭の炎がハートになるんだ！」']
   },
   mizushii: {
-    id: 'mizushii', name: 'ミズしぃ', stage: '成長期', attr: 'water', attrLabel: '💧 水・氷', nextExp: 320,
+    id: 'mizushii', name: 'ミズしぃ', jCode: 'みず', stage: '成長期', attr: 'water', attrLabel: '💧 水・氷', nextExp: 320,
     atk: 24, def: 34, spd: 28,
     desc: 'ぷるぷるの体でダメージを受け流す防御型。冷静でやさしい性格のモジダマしぃ。',
     hint: '「水・氷」の漢字を多く食べると進化',
     speeches: ['「ぷるぷる〜♪ お水みたいに心がすんでるよ」', '「あわてず正確に入力すればバッチリだね！」', '「ひんやり気持ちいい？ もっと仲良くなろうね」']
   },
   kinoshii: {
-    id: 'kinoshii', name: 'キノしぃ', stage: '成長期', attr: 'wood', attrLabel: '🌿 木・自然', nextExp: 320,
+    id: 'kinoshii', name: 'キノしぃ', jCode: 'きの', stage: '成長期', attr: 'wood', attrLabel: '🌿 木・自然', nextExp: 320,
     atk: 26, def: 26, spd: 36,
     desc: 'あたまの若葉で風をとらえるスピード型。森や生き物の漢字がだいすき！',
     hint: '「木・自然」の漢字を多く食べると進化',
     speeches: ['「そよそよ〜、漢字の知識が芽吹いてるよ〜」', '「自然の漢字を食べると葉っぱがツヤツヤになるんだ」', '「ふぁ〜、なでなでされると日向ぼっこ気分〜」']
   },
   kaneshii: {
-    id: 'kaneshii', name: 'カネしぃ', stage: '成長期', attr: 'metal', attrLabel: '⚔️ 金・力', nextExp: 320,
+    id: 'kaneshii', name: 'カネしぃ', jCode: 'かね', stage: '成長期', attr: 'metal', attrLabel: '⚔️ 金・力', nextExp: 320,
     atk: 30, def: 35, spd: 20,
     desc: 'ピカピカの金属ボディを持つ重装甲型。毎日コツコツ漢字を鍛えるのが趣味。',
     hint: '「金・力」の漢字を多く食べると進化',
     speeches: ['「キラーン！ 鉄のように硬い意志で特訓だ！」', '「コツコツ漢字を覚えるキミは最高だぞ！」', '「ガシャン！ ボディを磨いてくれて感謝する！」']
   },
   hatenashii: {
-    id: 'hatenashii', name: 'ハテナしぃ', stage: '成長期', attr: 'mystery', attrLabel: '🔮 ふしぎ', nextExp: 320,
+    id: 'hatenashii', name: 'ハテナしぃ', jCode: 'はて', stage: '成長期', attr: 'mystery', attrLabel: '🔮 ふしぎ', nextExp: 320,
     atk: 32, def: 24, spd: 32,
     desc: '宇宙や心のエネルギーを吸収するトリッキー型。予想外のワザを覚えるかも？',
     hint: '「ふしぎ」の漢字を多く食べると進化',
     speeches: ['「フフフ… ふしぎな言葉がボクの力になる…」', '「世の中にはまだ知らない漢字がいっぱいだねぇ」', '「おや？ キミの指先から優しい電波を感じるよ」']
   },
   lovelyshii: {
-    id: 'lovelyshii', name: 'ラブリーしぃ', stage: '成長期（特別）', attr: 'love', attrLabel: '💖 ハート', nextExp: 320,
+    id: 'lovelyshii', name: 'ラブリーしぃ', jCode: 'らぶ', stage: '成長期（特別）', attr: 'love', attrLabel: '💖 ハート', nextExp: 320,
     atk: 28, def: 28, spd: 34,
     desc: 'たくさんなでてもらった愛情から生まれた特別なモジダマしぃ！いつもニコニコ。',
     hint: '特別進化：なでなで回数15回以上で進化！',
     speeches: ['「わぁい！ キミのなでなでが世界一だいすき！」', '「ハートのパワーでどんな漢字も楽しく覚えちゃお♪」', '「えへへ、ずっとずっと一緒にいようね！」']
   },
   blazeshii: {
-    id: 'blazeshii', name: 'ブレイズしぃ', stage: '成熟期', attr: 'fire', attrLabel: '🔥 火・光', nextExp: 520,
+    id: 'blazeshii', name: 'ブレイズしぃ', jCode: 'ふれ', stage: '成熟期', attr: 'fire', attrLabel: '🔥 火・光', nextExp: 520,
     atk: 54, def: 36, spd: 46,
     desc: '灼熱のつばさを持つ炎の戦士。漢字のパワーを熱い炎に変えて戦う！',
     hint: 'ヒノしぃから進化',
     speeches: ['「ゴオオオ！ 俺の炎は漢字の知識とともに燃え上がる！」', '「たいせんで火のワザを見せてやろうぜ！」', '「相棒、いつも信じてくれてありがとうな！」']
   },
   aquashii: {
-    id: 'aquashii', name: 'アクアしぃ', stage: '成熟期', attr: 'water', attrLabel: '💧 水・氷', nextExp: 520,
+    id: 'aquashii', name: 'アクアしぃ', jCode: 'あく', stage: '成熟期', attr: 'water', attrLabel: '💧 水・氷', nextExp: 520,
     atk: 40, def: 54, spd: 44,
     desc: '大海原を泳ぐ美しい水竜の戦士。どんな難読漢字も冷静に見抜く知性を持つ。',
     hint: 'ミズしぃから進化',
     speeches: ['「波のようにしなやかに、すべての漢字を読み解こう」', '「キミのタイピング、とても洗練されてきたね」', '「静かな海のように、いつでもキミを支えるよ」']
   },
   forestshii: {
-    id: 'forestshii', name: 'フォレストしぃ', stage: '成熟期', attr: 'wood', attrLabel: '🌿 木・自然', nextExp: 520,
+    id: 'forestshii', name: 'フォレストしぃ', jCode: 'もり', stage: '成熟期', attr: 'wood', attrLabel: '🌿 木・自然', nextExp: 520,
     atk: 44, def: 44, spd: 54,
     desc: '深い森の記憶を宿す大樹の守護者。おぼえた漢字の数は森の葉っぱのように多い！',
     hint: 'キノしぃから進化',
     speeches: ['「おお… 知識の根が大地深くまで広がっておるぞ」', '「一つひとつの漢字に大切な意味があるのじゃ」', '「ホッホッホ、なでられると若い芽が顔を出すわい」']
   },
   metalshii: {
-    id: 'metalshii', name: 'メタルしぃ', stage: '成熟期', attr: 'metal', attrLabel: '⚔️ 金・力', nextExp: 520,
+    id: 'metalshii', name: 'メタルしぃ', jCode: 'めた', stage: '成熟期', attr: 'metal', attrLabel: '⚔️ 金・力', nextExp: 520,
     atk: 48, def: 58, spd: 34,
     desc: '黄金の角と鋼鉄のヨロイをまとう騎士。一撃必殺の漢字ソードをふるう！',
     hint: 'カネしぃから進化',
     speeches: ['「わが剣は、キミが学んだ漢字の結晶なり！」', '「どんな強敵が来ようとも、一歩も退かぬぞ！」', '「騎士として、キミとの絆を何より誇りに思う」']
   },
   mysteryshii: {
-    id: 'mysteryshii', name: 'ミステリーしぃ', stage: '成熟期', attr: 'mystery', attrLabel: '🔮 ふしぎ', nextExp: 520,
+    id: 'mysteryshii', name: 'ミステリーしぃ', jCode: 'まじ', stage: '成熟期', attr: 'mystery', attrLabel: '🔮 ふしぎ', nextExp: 520,
     atk: 52, def: 40, spd: 50,
     desc: '言葉と記号をあやつる魔導士。ふしぎな漢字の力を魔力に変えて放つ！',
     hint: 'ハテナしぃから進化',
     speeches: ['「ちちんぷいぷい… 漢字の魔力が満ちてくるぞ！」', '「難しい読み方ほど、魔法の威力が高まるのだ」', '「ほほう、私をなでるとはなかなか勇気があるな」']
   },
   angelshii: {
-    id: 'angelshii', name: 'エンゼルしぃ', stage: '成熟期（特別）', attr: 'love', attrLabel: '👼 天使の光', nextExp: 520,
+    id: 'angelshii', name: 'エンゼルしぃ', jCode: 'えん', stage: '成熟期（特別）', attr: 'love', attrLabel: '👼 天使の光', nextExp: 520,
     atk: 46, def: 48, spd: 52,
     desc: 'あふれる愛情とやさしさで翼を授かった天使のモジダマしぃ。',
     hint: 'ラブリーしぃから進化（またはハート30回以上）',
     speeches: ['「キミの優しい心が、ボクに純白の翼をくれたよ！」', '「みんなが楽しく漢字を好きになれますように♪」', '「天使の祝福をキミに！ 今日もいい日になるよ！」']
   },
   hikarishii: {
-    id: 'hikarishii', name: 'ヒカリしぃ', stage: '成熟期（隠し）', attr: 'fire', attrLabel: '☀️ 太陽の光', nextExp: 520,
+    id: 'hikarishii', name: 'ヒカリしぃ', jCode: 'ひか', stage: '成熟期（隠し）', attr: 'fire', attrLabel: '☀️ 太陽の光', nextExp: 520,
     atk: 56, def: 44, spd: 54,
     desc: 'ふりがな無しの「達人モード」に挑戦し続けた勇者だけが辿り着く伝説の太陽鳥！',
     hint: '隠し進化：達人モードに3回以上挑戦して進化！',
     speeches: ['「まばゆき太陽の光よ！ 達人の証がここに輝く！」', '「ふりがな無しで立ち向かうキミの勇気に感動したぞ！」', '「さあ、さらなる高み・完全体へ一緒に羽ばたこう！」']
   },
   kaenryushii: {
-    id: 'kaenryushii', name: 'カエンリュウしぃ', stage: '完全体', attr: 'fire', attrLabel: '🔥 究極炎竜', nextExp: 9999,
+    id: 'kaenryushii', name: 'カエンリュウしぃ', jCode: 'りゅ', stage: '完全体', attr: 'fire', attrLabel: '🔥 究極炎竜', nextExp: 9999,
     atk: 82, def: 58, spd: 70,
     desc: '炎の頂点に立つ究極のドラゴン。そのブレスはあらゆる漢字の壁を焼き尽くす！',
     hint: 'ブレイズしぃから完全体へ進化',
     speeches: ['「グオオオッ！ 究極の炎竜ここに降臨！！」', '「キミと俺の漢字パワーに敵う者などいない！」', '「相棒よ、世界一の漢字マスターを目指そうぜ！」']
   },
   kaioushii: {
-    id: 'kaioushii', name: 'カイオウしぃ', stage: '完全体', attr: 'water', attrLabel: '💧 究極海王', nextExp: 9999,
+    id: 'kaioushii', name: 'カイオウしぃ', jCode: 'かい', stage: '完全体', attr: 'water', attrLabel: '💧 究極海王', nextExp: 9999,
     atk: 64, def: 82, spd: 66,
     desc: '七つの海を統べる黄金の冠を持つ海王竜。無限の知恵と優しさを兼ね備える。',
     hint: 'アクアしぃから完全体へ進化',
     speeches: ['「大海原のすべてが、キミの学びを祝福している！」', '「どんな荒波も、今のキミなら軽々と乗り越えられるよ」', '「海王の名にかけて、キミを永遠に守り抜こう」']
   },
   jukaioushii: {
-    id: 'jukaioushii', name: 'ジュカイオウしぃ', stage: '完全体', attr: 'wood', attrLabel: '🌿 究極樹王', nextExp: 9999,
+    id: 'jukaioushii', name: 'ジュカイオウしぃ', jCode: 'じゅ', stage: '完全体', attr: 'wood', attrLabel: '🌿 究極樹王', nextExp: 9999,
     atk: 68, def: 70, spd: 80,
     desc: '世界樹の力を宿した大自然の王。おぼえた漢字が黄金の果実となって実る！',
     hint: 'フォレストしぃから完全体へ進化',
     speeches: ['「見よ、キミが育てた知識が黄金の実をつけたぞ！」', '「自然の息吹とともに、言葉の力を未来へ繋ぐのじゃ」', '「ありがとう、わが友よ。ここまで育ててくれて感謝する」']
   },
   kuroganeshii: {
-    id: 'kuroganeshii', name: 'クロガネしぃ', stage: '完全体', attr: 'metal', attrLabel: '⚔️ 究極鋼騎', nextExp: 9999,
+    id: 'kuroganeshii', name: 'クロガネしぃ', jCode: 'くろ', stage: '完全体', attr: 'metal', attrLabel: '⚔️ 究極鋼騎', nextExp: 9999,
     atk: 74, def: 86, spd: 56,
     desc: '伝説の黒鋼と黄金の鎧をまとう無敵の聖騎士。その一振りは光速を超える！',
     hint: 'メタルしぃから完全体へ進化',
     speeches: ['「わが剣は、キミが学んだ漢字の結晶なり！」', '「努力を積み重ねたキミこそ、真の勇者である！」', '「さあ、じゅもん対戦で全国のライバルに挑もう！」']
   },
   akashicshii: {
-    id: 'akashicshii', name: 'アカシックしぃ', stage: '完全体', attr: 'mystery', attrLabel: '🔮 究極叡智', nextExp: 9999,
+    id: 'akashicshii', name: 'アカシックしぃ', jCode: 'あか', stage: '完全体', attr: 'mystery', attrLabel: '🔮 究極叡智', nextExp: 9999,
     atk: 78, def: 64, spd: 76,
     desc: '宇宙すべての記録（アカシック）を読み解く究極の賢者。未知なる漢字など存在しない！',
     hint: 'ミステリーしぃから完全体へ進化',
     speeches: ['「宇宙のすべての文字と真理が、今ここに繋がった…」', '「キミの脳内にも無限の図書館が完成しつつあるね」', '「フフフ、次はどんな言葉の謎を解き明かそうか？」']
   },
   seraphishii: {
-    id: 'seraphishii', name: 'セラフィしぃ', stage: '完全体（特別）', attr: 'love', attrLabel: '👼 究極熾天使', nextExp: 9999,
+    id: 'seraphishii', name: 'セラフィしぃ', jCode: 'せら', stage: '完全体（特別）', attr: 'love', attrLabel: '👼 究極熾天使', nextExp: 9999,
     atk: 72, def: 74, spd: 78,
     desc: '6枚の光の翼を持つ最高位の天使モジダマしぃ。愛と努力の奇跡が生んだ姿。',
     hint: 'エンゼルしぃから完全体へ進化',
     speeches: ['「6枚の翼は、キミがくれた優しさと努力の証だよ！」', '「言葉の力で、世界中の人と心を通わせようね♪」', '「ずっと一番そばで応援しているよ、だいすき！」']
   },
   kouteishii: {
-    id: 'kouteishii', name: 'コウテイしぃ', stage: '完全体（隠し）', attr: 'fire', attrLabel: '👑 伝説皇帝', nextExp: 9999,
+    id: 'kouteishii', name: 'コウテイしぃ', jCode: 'おう', stage: '完全体（隠し）', attr: 'fire', attrLabel: '👑 伝説皇帝', nextExp: 9999,
     atk: 86, def: 72, spd: 78,
     desc: '太陽の冠と紅蓮のマントをまとうモジダマ界の皇帝。真の漢字マスターのパートナー！',
     hint: 'ヒカリしぃから完全体へ進化',
     speeches: ['「余はモジダマ界の皇帝！ キミこそ真の漢字マスターだ！」', '「ふりがな無しの試練を乗り越えたその力、見事なり！」', '「さあ、全漢字コンプリートの伝説を共に創ろうぞ！」']
   },
-  // 合体進化＆レイド限定進化（5種）
   kajuushii: {
-    id: 'kajuushii', name: 'カジュウしぃ', stage: '合体進化', attr: 'fire', attrLabel: '🔥🌿 炎樹合体', nextExp: 9999,
+    id: 'kajuushii', name: 'カジュウしぃ', jCode: 'かじ', stage: '合体進化', attr: 'fire', attrLabel: '🔥🌿 炎樹合体', nextExp: 9999,
     atk: 84, def: 68, spd: 76,
     desc: '火と木のモジダマしぃが漢字の偏と旁のように合体した精霊戦士！',
     hint: 'じゅもん合体：火属性または木属性の友だちと合体！',
     speeches: ['「炎と大樹の力がひとつに！ 漢字の合体パワーだ！」', '「友だちとの絆が生んだ奇跡の姿さ！」']
   },
   hyougashii: {
-    id: 'hyougashii', name: 'ヒョウガしぃ', stage: '合体進化', attr: 'water', attrLabel: '💧⚔️ 氷鋼合体', nextExp: 9999,
+    id: 'hyougashii', name: 'ヒョウガしぃ', jCode: 'ひょ', stage: '合体進化', attr: 'water', attrLabel: '💧⚔️ 氷鋼合体', nextExp: 9999,
     atk: 76, def: 84, spd: 68,
     desc: '水と金のモジダマしぃが合体して生まれた絶対零度の氷鋼騎士！',
     hint: 'じゅもん合体：水属性または金属性の友だちと合体！',
     speeches: ['「凍てつく氷の刃は、どんな難問も切り裂く！」', '「2人の漢字知識が合わされば無敵だ！」']
   },
   nijigamishii: {
-    id: 'nijigamishii', name: 'ニジガミしぃ', stage: '合体進化', attr: 'mystery', attrLabel: '🌈 虹色神話', nextExp: 9999,
+    id: 'nijigamishii', name: 'ニジガミしぃ', jCode: 'にじ', stage: '合体進化', attr: 'mystery', attrLabel: '🌈 虹色神話', nextExp: 9999,
     atk: 85, def: 80, spd: 85,
     desc: 'あらゆる属性の漢字と友情が重なり合って誕生した七色の神話モジダマしぃ！',
     hint: 'じゅもん合体：異なる属性の友だちのじゅもんと合体！',
     speeches: ['「七色の光がことばの世界を照らし出すよ！」', '「友だちと一緒に学んだ証、ずっと輝いているね♪」']
   },
   gigakaneshii: {
-    id: 'gigakaneshii', name: 'ギガカネしぃ', stage: 'レイド進化', attr: 'metal', attrLabel: '💠 超合金型', nextExp: 9999,
+    id: 'gigakaneshii', name: 'ギガカネしぃ', jCode: 'ぎが', stage: 'レイド進化', attr: 'metal', attrLabel: '💠 超合金型', nextExp: 9999,
     atk: 82, def: 92, spd: 66,
     desc: '協力リレーレイドの報酬「💠ギガチップ」の力で超進化した黄金の重装戦士！',
-    hint: '協力リレーレイド勝利報酬「ギガチップ」所持でテスト進化/進化！',
+    hint: '協力リレーレイド勝利報酬「ギガチップ」所持で進化！',
     speeches: ['「ギガチップ起動！ ロボダマにも負けない超合金ボディだ！」', '「みんなで力を合わせたレイドの記憶が力になる！」']
   },
   omegadamashii: {
-    id: 'omegadamashii', name: 'オメガダマしぃ', stage: '究極レイド進化', attr: 'mystery', attrLabel: '💠👑 全属性王', nextExp: 9999,
+    id: 'omegadamashii', name: 'オメガダマしぃ', jCode: 'おめ', stage: '究極レイド進化', attr: 'mystery', attrLabel: '💠👑 全属性王', nextExp: 9999,
     atk: 92, def: 88, spd: 90,
     desc: 'ギガチップを2個以上集めた真のチームワークの証から生まれる究極のモジダマしぃ！',
     hint: '協力リレーレイドを2回以上クリアしてギガチップ2個獲得で進化！',
@@ -1894,7 +1901,6 @@ const ATTR_META = {
   none: { label: '🥚 むぞくせい', badgeClass: 'bg-slate-100 text-slate-800 border-slate-300', fx: '💫✨' }
 };
 
-// 属性相性倍率（火＞木＞水＞火、金⇔ふしぎ）
 function getElementMultiplier(atkAttr, defAttr) {
   if (atkAttr === 'fire' && defAttr === 'wood') return 1.4;
   if (atkAttr === 'wood' && defAttr === 'water') return 1.4;
@@ -1909,20 +1915,23 @@ function getElementMultiplier(atkAttr, defAttr) {
 
 /**
  * ============================================================================
- * 5. セーブデータ管理
+ * 5. セーブデータ管理（累代継承・育成きろく対応）
  * ============================================================================
  */
-const SAVE_KEY = 'mojidamashii_save_v4';
+const SAVE_KEY = 'mojidamashii_save_v5';
 
 const initialSaveData = {
   creatureId: 'egg',
+  generation: 1,
+  inheritedStats: { atk: 0, def: 0, spd: 0 }, // 各能力最大+3まで累代継承
   level: 1,
   exp: 0,
   love: 0,
-  gigaChips: 0, // レイド報酬アイテム
+  gigaChips: 0,
   stats: { fire: 0, water: 0, wood: 0, metal: 0, mystery: 0 },
   eatenKanji: [],
   discoveredIds: ['egg'],
+  historyRecords: [], // { id, name, stage, generation, eatenCount, jumon, createdAt }
   totalKeystrokes: 0,
   totalMistakes: 0,
   masterChallengeCount: 0,
@@ -1935,7 +1944,16 @@ let save = loadSave();
 function loadSave() {
   try {
     const str = localStorage.getItem(SAVE_KEY);
-    if (str) return { ...initialSaveData, ...JSON.parse(str) };
+    if (str) {
+      const parsed = JSON.parse(str);
+      return {
+        ...initialSaveData,
+        ...parsed,
+        inheritedStats: { ...initialSaveData.inheritedStats, ...(parsed.inheritedStats || {}) },
+        stats: { ...initialSaveData.stats, ...(parsed.stats || {}) },
+        historyRecords: Array.isArray(parsed.historyRecords) ? parsed.historyRecords : []
+      };
+    }
   } catch (e) {}
   const fresh = JSON.parse(JSON.stringify(initialSaveData));
   if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
@@ -1948,6 +1966,39 @@ function persistSave() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
   } catch (e) {}
+}
+
+function getEffectiveStats(creatureObj = null, levelVal = save.level, inh = save.inheritedStats) {
+  const c = creatureObj || CREATURES[save.creatureId] || CREATURES.egg;
+  const lvBonus = (levelVal - 1) * 2;
+  return {
+    atk: c.atk + lvBonus + (inh?.atk || 0) * 6,
+    def: c.def + lvBonus + (inh?.def || 0) * 6,
+    spd: c.spd + lvBonus + (inh?.spd || 0) * 6
+  };
+}
+
+function isFinalOrSpecialForm(creatureObj) {
+  if (!creatureObj) return false;
+  return creatureObj.nextExp >= 9999 || creatureObj.stage.includes('完全体') || creatureObj.stage.includes('合体') || creatureObj.stage.includes('レイド');
+}
+
+function recordCurrentCharacterHistory() {
+  const c = CREATURES[save.creatureId] || CREATURES.egg;
+  const jumon = generateMyJumon();
+  const exists = save.historyRecords.some(r => r.jumon === jumon);
+  if (!exists) {
+    save.historyRecords.unshift({
+      id: c.id,
+      name: c.name,
+      stage: c.stage,
+      generation: save.generation || 1,
+      eatenCount: save.eatenKanji.length,
+      jumon,
+      date: new Date().toLocaleDateString('ja-JP')
+    });
+    if (save.historyRecords.length > 30) save.historyRecords.length = 30;
+  }
 }
 
 /**
@@ -2039,6 +2090,7 @@ function switchTab(tabName) {
 
 function refreshHomeScreen() {
   const c = CREATURES[save.creatureId] || CREATURES.egg;
+  document.getElementById('home-gen-badge').textContent = `第${save.generation || 1}代`;
   document.getElementById('home-stage-badge').textContent = c.stage;
   document.getElementById('home-attr-badge').textContent = c.attrLabel;
   document.getElementById('home-name').textContent = c.name;
@@ -2054,11 +2106,10 @@ function refreshHomeScreen() {
     gigaBadge.classList.add('hidden');
   }
 
-  // レベル補正込みステータス表示
-  const lvBonus = (save.level - 1) * 2;
-  document.getElementById('home-stat-atk').textContent = c.atk + lvBonus;
-  document.getElementById('home-stat-def').textContent = c.def + lvBonus;
-  document.getElementById('home-stat-spd').textContent = c.spd + lvBonus;
+  const eff = getEffectiveStats(c, save.level, save.inheritedStats);
+  document.getElementById('home-stat-atk').textContent = eff.atk;
+  document.getElementById('home-stat-def').textContent = eff.def;
+  document.getElementById('home-stat-spd').textContent = eff.spd;
 
   const isMax = c.nextExp >= 9999;
   document.getElementById('home-exp-text').textContent = isMax ? 'MAX' : `${save.exp} / ${c.nextExp} EXP`;
@@ -2072,10 +2123,13 @@ function refreshHomeScreen() {
   document.getElementById('stat-mystery').textContent = save.stats.mystery;
 
   const sortedAttr = Object.entries(save.stats).sort((a, b) => b[1] - a[1]);
+  const inhTotal = (save.inheritedStats?.atk || 0) + (save.inheritedStats?.def || 0) + (save.inheritedStats?.spd || 0);
   if (save.gigaChips > 0 && c.nextExp < 9999) {
     document.getElementById('home-dominant-label').textContent = '💠 ギガチップ特別進化スタンバイ！';
   } else if (save.love >= 15 && save.creatureId === 'pikoshii') {
     document.getElementById('home-dominant-label').textContent = '💖 ハート特別進化スタンバイ！';
+  } else if (inhTotal > 0 && sortedAttr[0][1] === 0) {
+    document.getElementById('home-dominant-label').textContent = `🥚 累代ボーナス継承中 (+${inhTotal})`;
   } else if (sortedAttr[0][1] > 0) {
     document.getElementById('home-dominant-label').textContent = `${ATTR_META[sortedAttr[0][0]].label} が優勢！`;
   } else {
@@ -2770,7 +2824,6 @@ function evaluateFlickBuffer() {
 function resolveNextCreatureId() {
   const cur = save.creatureId;
 
-  // レイド報酬ギガチップを持っている場合の特別進化ルート
   if (save.gigaChips >= 2 && cur === 'gigakaneshii') return 'omegadamashii';
   if (save.gigaChips >= 1 && ['metalshii', 'blazeshii', 'aquashii', 'forestshii', 'mysteryshii'].includes(cur)) {
     return 'gigakaneshii';
@@ -2808,7 +2861,7 @@ function resolveNextCreatureId() {
 function debugInstantEvolve() {
   const cur = CREATURES[save.creatureId];
   if (cur.nextExp >= 9999) {
-    showDialog('👑', 'すでに完全体！', 'さいこうランクまで進化しているよ！「🥚新タマゴ」を押すと図鑑を残したまま別の進化ルートを育てられるよ！');
+    showDialog('👑', 'すでに完全体！', 'さいこうランクまで進化しているよ！「🥚新タマゴ」を押すと能力や得意漢字を引き継いで世代交代できるよ！');
     return;
   }
   save.exp = cur.nextExp;
@@ -2852,6 +2905,9 @@ function startEvolutionCutscene(forcedTargetId = null) {
     if (!save.discoveredIds.includes(nextId)) {
       save.discoveredIds.push(nextId);
     }
+    if (isFinalOrSpecialForm(nextData)) {
+      recordCurrentCharacterHistory();
+    }
     persistSave();
 
     renderPixelSprite('evo-canvas', nextId, 0);
@@ -2865,10 +2921,10 @@ function startEvolutionCutscene(forcedTargetId = null) {
 
 /**
  * ============================================================================
- * 12. たいせん＆合体システム（全4モード＋おすそわけミニゲーム）
+ * 12. たいせん＆合体システム（「ひらがな＋数字」じゅもん対応）
  * ============================================================================
  */
-function openBattleMenu() {
+function openBattleMenu(prefillJumon = '') {
   stopArenaTimer();
   shareBattleState.active = false;
   document.getElementById('battle-menu-view').classList.remove('hidden');
@@ -2878,101 +2934,102 @@ function openBattleMenu() {
 
   document.getElementById('battle-my-skill-count').textContent = save.eatenKanji.length;
   document.getElementById('my-jumon-output').value = generateMyJumon();
+  if (prefillJumon) {
+    document.getElementById('friend-jumon-input').value = prefillJumon;
+  }
 }
 
+// ひらがな＋数字のわかりやすいじゅもん（例：ひのしぃ3・あか7・もじ2）
 function generateMyJumon() {
-  const topWords = save.eatenKanji.slice(-8).map(w => w.display);
-  const payload = { c: save.creatureId, l: save.level, w: topWords };
-  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-  return `モジ-${encoded}`;
+  const c = CREATURES[save.creatureId] || CREATURES.egg;
+  const codeNum = Math.max(1, Math.min(99, save.level + save.eatenKanji.length));
+  return `${c.jCode}${c.name.slice(-2)}${codeNum}`;
 }
 
 function parseJumonString(raw) {
-  const code = raw.trim().startsWith('モジ-') ? raw.trim().slice(3) : raw.trim();
-  const json = decodeURIComponent(escape(atob(code)));
-  return JSON.parse(json);
+  const cleaned = (raw || '').trim();
+  const match = cleaned.match(/^([ぁ-んー]+?)(\d+)$/);
+  if (!match) return null;
+  const kanaPart = match[1];
+  const numPart = Math.max(1, Math.min(99, Number(match[2])));
+
+  const found = Object.values(CREATURES).find(c =>
+    kanaPart.startsWith(c.jCode) || c.name.startsWith(kanaPart) || kanaPart === c.jCode
+  );
+  if (!found) return null;
+
+  const estLevel = Math.max(1, Math.min(20, Math.ceil(numPart / 2)));
+  const deck = KANJI_BANK.filter(k => k.attr === found.attr || found.attr === 'none' || found.attr === 'love');
+  return {
+    creature: found,
+    level: estLevel,
+    deck: deck.length ? deck : KANJI_BANK.slice(0, 20)
+  };
 }
 
 function copyMyJumon() {
   SFX.tap();
+  const val = document.getElementById('my-jumon-output').value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(val).catch(() => {});
+  }
   const input = document.getElementById('my-jumon-output');
   input.select();
-  input.setSelectionRange(0, 99999);
-  try {
-    document.execCommand('copy');
-    showDialog('📋', 'じゅもんをコピーしたよ！', 'LINEやメモ帳などで友だちに送って、対戦や合体进化をしよう！');
-  } catch (e) {
-    showDialog('📜', 'キミのじゅもん', input.value);
-  }
+  try { document.execCommand('copy'); } catch (e) {}
+  showDialog('📋', 'じゅもんをコピーしたよ！', `ひらがな＋数字のじゅもん「${val}」をコピーしたよ！友だちに教えて対戦や合体しよう！`);
 }
 
-// --- じゅもん対戦 ---
 function startJumonBattle() {
   SFX.tap();
   const raw = document.getElementById('friend-jumon-input').value.trim();
-  if (!raw) {
-    showDialog('📜', 'じゅもんを入れてね', '友だちの「モジ-〇〇」というじゅもんを貼り付けてね！');
+  const parsed = parseJumonString(raw);
+  if (!parsed) {
+    showDialog('📜', 'じゅもんを確認してね', '「ひのしぃ3」や「ぴこ2」のように、ひらがな＋数字のじゅもんを入力してね！');
     return;
   }
-  try {
-    const data = parseJumonString(raw);
-    const enemyCreature = CREATURES[data.c] || CREATURES.blazeshii;
-    const friendWords = (data.w || [])
-      .map(disp => KANJI_BANK.find(k => k.display === disp))
-      .filter(Boolean);
-
-    startArenaBattle('jumon', {
-      enemyId: enemyCreature.id,
-      enemyName: `友だちの${enemyCreature.name}`,
-      enemyLevel: data.l || 1,
-      enemyDeck: friendWords
-    });
-  } catch (e) {
-    showDialog('⚠️', 'じゅもんが読み取れないよ', '文字が欠けていないか確認して、もういちど貼り付けてみてね！');
-  }
+  startArenaBattle('jumon', {
+    enemyId: parsed.creature.id,
+    enemyName: `友だちの${parsed.creature.name}`,
+    enemyLevel: parsed.level,
+    enemyDeck: parsed.deck
+  });
 }
 
-// --- じゅもん合体進化（ジョグレス） ---
 function tryJumonFusion() {
   SFX.tap();
   const raw = document.getElementById('friend-jumon-input').value.trim();
-  if (!raw) {
-    showDialog('🧬', '合体する友だちのじゅもんを入れてね', '友だちのじゅもんを入力して「🧬合体!」を押すと、2体の属性が合わさった特別なモジダマしぃに合体進化するよ！');
+  const parsed = parseJumonString(raw);
+  if (!parsed) {
+    showDialog('🧬', 'じゅもんを確認してね', '合体したい友だちのじゅもん（例：ひのしぃ3）を入力してね！');
     return;
   }
   if (save.creatureId === 'egg') {
     showDialog('🥚', 'まだタマゴだよ！', 'まずは「ごはん」でモジダマを孵化させてから合体しよう！');
     return;
   }
-  try {
-    const data = parseJumonString(raw);
-    const partner = CREATURES[data.c] || CREATURES.hinoshii;
-    const myC = CREATURES[save.creatureId];
+  const partner = parsed.creature;
+  const myC = CREATURES[save.creatureId];
 
-    const pairAttrs = [myC.attr, partner.attr];
-    let fusionId = 'nijigamishii';
-    if (pairAttrs.includes('fire') && pairAttrs.includes('wood')) fusionId = 'kajuushii';
-    else if (pairAttrs.includes('water') && pairAttrs.includes('metal')) fusionId = 'hyougashii';
-    else if (myC.attr === partner.attr && myC.attr === 'fire') fusionId = 'kajuushii';
-    else if (myC.attr === partner.attr && myC.attr === 'water') fusionId = 'hyougashii';
+  const pairAttrs = [myC.attr, partner.attr];
+  let fusionId = 'nijigamishii';
+  if (pairAttrs.includes('fire') && pairAttrs.includes('wood')) fusionId = 'kajuushii';
+  else if (pairAttrs.includes('water') && pairAttrs.includes('metal')) fusionId = 'hyougashii';
+  else if (myC.attr === partner.attr && myC.attr === 'fire') fusionId = 'kajuushii';
+  else if (myC.attr === partner.attr && myC.attr === 'water') fusionId = 'hyougashii';
 
-    const targetC = CREATURES[fusionId];
-    showDialog(
-      '🧬',
-      `${myC.name} × ${partner.name}！`,
-      `漢字の偏と旁が合わさるように合体して\n「${targetC.name}（${targetC.attrLabel}）」へ進化しますか？`,
-      `
-        <button onclick="closeModal()" class="btn-3d bg-slate-200 text-slate-800 font-extrabold px-4 py-1.5 rounded-xl text-xs">やめる</button>
-        <button onclick="closeModal(); startEvolutionCutscene('${fusionId}')" class="btn-3d bg-fuchsia-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs">合体進化する！</button>
-      `
-    );
-  } catch (e) {
-    showDialog('⚠️', 'じゅもんが読み取れないよ', '文字が正しいか確認してみてね！');
-  }
+  const targetC = CREATURES[fusionId];
+  showDialog(
+    '🧬',
+    `${myC.name} × ${partner.name}！`,
+    `漢字の偏と旁が合わさるように合体して\n「${targetC.name}（${targetC.attrLabel}）」へ進化しますか？`,
+    `
+      <button onclick="closeModal()" class="btn-3d bg-slate-200 text-slate-800 font-extrabold px-4 py-1.5 rounded-xl text-xs">やめる</button>
+      <button onclick="closeModal(); startEvolutionCutscene('${fusionId}')" class="btn-3d bg-fuchsia-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs">合体進化する！</button>
+    `
+  );
 }
 
-// --- リレーモードセットアップ ---
-let pendingRelayMode = 'raid'; // 'raid' | 'versus'
+let pendingRelayMode = 'raid';
 
 function openRelaySetup(mode) {
   SFX.tap();
@@ -2997,20 +3054,19 @@ function launchRelayMode() {
   let p2Deck = [];
 
   if (raw) {
-    try {
-      const data = parseJumonString(raw);
-      p2Creature = CREATURES[data.c] || p2Creature;
-      p2Level = data.l || 1;
-      p2Deck = (data.w || []).map(d => KANJI_BANK.find(k => k.display === d)).filter(Boolean);
-    } catch (e) {
+    const parsed = parseJumonString(raw);
+    if (!parsed) {
       showDialog('⚠️', '2Pのじゅもんエラー', 'じゅもんが正しくないため、空欄にしてレンタル相棒で出撃するか、正しいじゅもんを入れてね！');
       return;
     }
+    p2Creature = parsed.creature;
+    p2Level = parsed.level;
+    p2Deck = parsed.deck;
   }
 
   if (pendingRelayMode === 'raid') {
     const lv = Number(document.getElementById('raid-level-select').value);
-    const raidHpMap = { 1: 120, 2: 160, 3: 200, 4: 250, 5: 320 };
+    const raidHpMap = { 1: 140, 2: 190, 3: 240, 4: 300, 5: 380 };
     const raidNameMap = {
       1: 'Lv.1 ロボダマ・Mk1',
       2: 'Lv.2 ロボダマ・ガード',
@@ -3039,28 +3095,31 @@ function launchRelayMode() {
 /**
  * ============================================================================
  * 13. ドット絵アリーナバトルエンジン
- *     - 'cpu' / 'jumon' : 攻防ミックスバトル（パターンB）
- *     - 'raid'          : 協力リレーレイド（対ロボダマLv1〜5）
- *     - 'relay_vs'      : 交互リレー対戦（2人入力後にアニメ＆相性・攻守計算で激突）
+ *     - 'cpu' / 'jumon' : 攻防ミックスバトル
+ *     - 'raid'          : 協力リレーレイド（1人10秒タイムアタック交代制）
+ *     - 'relay_vs'      : 交互リレー対戦（HP非表示・10秒入力→相互攻撃→決着/続行）
  * ============================================================================
  */
+const RELAY_SECONDS = 10;
+
 let arenaState = {
   active: false,
-  type: 'cpu', // 'cpu' | 'jumon' | 'raid' | 'relay_vs'
+  type: 'cpu',
   leftSprite: 'pikoshii',
   rightSprite: 'blazeshii',
   leftHp: 100,
   leftMaxHp: 100,
   rightHp: 100,
   rightMaxHp: 100,
-  turnPhase: 'attack', // 'attack' | 'defense'
-  relayPlayer: 1, // 1 or 2
+  turnPhase: 'attack',
+  relayPlayer: 1,
   pausedForPass: false,
   p1Data: null,
   p2Data: null,
   raidLevel: 1,
-  // 交互リレー対戦用の一時蓄積スコア
-  vsRoundStage: 'p1_input', // 'p1_input' | 'p2_input' | 'clash'
+  vsRoundStage: 'p1_input',
+  p1RoundHits: 0,
+  p2RoundHits: 0,
   p1RoundPower: 0,
   p2RoundPower: 0,
   myDeck: [],
@@ -3071,11 +3130,13 @@ let arenaState = {
   romaBuffer: '',
   flickBuffer: '',
   timeLeft: 100,
+  relaySecLeft: RELAY_SECONDS,
   timerId: null
 };
 
 function startArenaBattle(type, opts = {}) {
   const myC = CREATURES[save.creatureId] || CREATURES.egg;
+  const myEff = getEffectiveStats(myC, save.level, save.inheritedStats);
   const myDeck = save.eatenKanji.length > 0 ? [...save.eatenKanji] : KANJI_BANK.filter(k => k.grade === 1).slice(0, 12);
 
   let enemyId = opts.enemyId || ['hinoshii', 'mizushii', 'kinoshii', 'blazeshii', 'aquashii', 'metalshii'][Math.floor(Math.random() * 6)];
@@ -3084,7 +3145,7 @@ function startArenaBattle(type, opts = {}) {
     ? opts.enemyDeck
     : KANJI_BANK.filter(k => k.grade <= Math.min(6, Math.max(1, Math.ceil(save.level / 2)))).slice(0, 18);
 
-  const myMaxHp = 100 + (save.level - 1) * 10;
+  const myMaxHp = 100 + (save.level - 1) * 10 + (save.inheritedStats?.def || 0) * 15;
   let rightMaxHp = opts.enemyMaxHp || (100 + ((opts.enemyLevel || save.level) - 1) * 10);
 
   arenaState = {
@@ -3099,10 +3160,19 @@ function startArenaBattle(type, opts = {}) {
     turnPhase: 'attack',
     relayPlayer: 1,
     pausedForPass: false,
-    p1Data: { creature: myC, level: save.level, deck: myDeck },
-    p2Data: opts.p2Creature ? { creature: opts.p2Creature, level: opts.p2Level || 1, deck: opts.p2Deck?.length ? opts.p2Deck : myDeck } : null,
+    p1Data: { creature: myC, eff: myEff, level: save.level, deck: myDeck },
+    p2Data: opts.p2Creature
+      ? {
+          creature: opts.p2Creature,
+          eff: getEffectiveStats(opts.p2Creature, opts.p2Level || 1, { atk: 0, def: 0, spd: 0 }),
+          level: opts.p2Level || 1,
+          deck: opts.p2Deck?.length ? opts.p2Deck : myDeck
+        }
+      : null,
     raidLevel: opts.raidLevel || 1,
     vsRoundStage: 'p1_input',
+    p1RoundHits: 0,
+    p2RoundHits: 0,
     p1RoundPower: 0,
     p2RoundPower: 0,
     myDeck,
@@ -3113,6 +3183,7 @@ function startArenaBattle(type, opts = {}) {
     romaBuffer: '',
     flickBuffer: '',
     timeLeft: 100,
+    relaySecLeft: RELAY_SECONDS,
     timerId: null
   };
 
@@ -3121,26 +3192,43 @@ function startArenaBattle(type, opts = {}) {
   document.getElementById('arena-battle-view').classList.remove('hidden');
   document.getElementById('relay-pass-overlay').classList.add('hidden');
 
+  const hpBarsRow = document.getElementById('arena-hp-bars-row');
+  const hidHpRow = document.getElementById('arena-hidden-hp-row');
+
   if (type === 'relay_vs') {
-    document.getElementById('arena-left-name').textContent = `1P:${myC.name}`;
-    document.getElementById('arena-right-name').textContent = `2P:${opts.p2Creature.name}`;
-  } else if (type === 'raid') {
-    document.getElementById('arena-left-name').textContent = `1P:${myC.name}`;
-    document.getElementById('arena-right-name').textContent = opts.enemyName;
+    // 交互リレー対戦ではHP数値を非表示にしてドキドキ感を演出
+    hpBarsRow.classList.add('hidden');
+    hidHpRow.classList.remove('hidden');
+    document.getElementById('arena-hid-left').textContent = `🔵 1P: ${myC.name}`;
+    document.getElementById('arena-hid-right').textContent = `🔴 2P: ${opts.p2Creature.name}`;
   } else {
-    document.getElementById('arena-left-name').textContent = `${myC.name} (Lv.${save.level})`;
-    document.getElementById('arena-right-name').textContent = opts.enemyName || `相手:${enemyC.name}`;
+    hpBarsRow.classList.remove('hidden');
+    hidHpRow.classList.add('hidden');
+    if (type === 'raid') {
+      document.getElementById('arena-left-name').textContent = `1P:${myC.name}`;
+      document.getElementById('arena-right-name').textContent = opts.enemyName;
+    } else {
+      document.getElementById('arena-left-name').textContent = `${myC.name} (Lv.${save.level})`;
+      document.getElementById('arena-right-name').textContent = opts.enemyName || `相手:${enemyC.name}`;
+    }
+    updateArenaHpUI();
   }
 
-  updateArenaHpUI();
   renderPixelSprite('arena-left-canvas', arenaState.leftSprite, 0);
   renderPixelSprite('arena-right-canvas', arenaState.rightSprite, 0);
 
   mountInputDockTo('battle-input-wrapper');
-  setupNextArenaTurn();
 
-  if (save.inputMode === 'pc') {
-    setTimeout(() => document.getElementById('hidden-romaji-input').focus(), 80);
+  if (type === 'raid' || type === 'relay_vs') {
+    arenaState.pausedForPass = true;
+    document.getElementById('relay-pass-title').textContent = '🔵 1Pの 10秒チャレンジ！';
+    document.getElementById('relay-pass-desc').textContent = '10秒以内に何問読めるか連続入力しよう！';
+    document.getElementById('relay-pass-overlay').classList.remove('hidden');
+  } else {
+    setupNextArenaTurn();
+    if (save.inputMode === 'pc') {
+      setTimeout(() => document.getElementById('hidden-romaji-input').focus(), 80);
+    }
   }
 }
 
@@ -3163,6 +3251,19 @@ function updateArenaHpUI() {
   document.getElementById('arena-right-hp-text').textContent = `${Math.max(0, arenaState.rightHp)}/${arenaState.rightMaxHp}`;
   document.getElementById('arena-left-hp-bar').style.width = `${Math.max(0, (arenaState.leftHp / arenaState.leftMaxHp) * 100)}%`;
   document.getElementById('arena-right-hp-bar').style.width = `${Math.max(0, (arenaState.rightHp / arenaState.rightMaxHp) * 100)}%`;
+}
+
+function pickNextArenaWord(wordPool) {
+  const w = wordPool[Math.floor(Math.random() * wordPool.length)];
+  arenaState.currentWord = w;
+  arenaState.tokens = parseHiraganaTokens(w.reading);
+  arenaState.tokenIdx = 0;
+  arenaState.romaBuffer = '';
+  arenaState.flickBuffer = '';
+
+  document.getElementById('arena-furigana').textContent = save.difficulty === 'beginner' ? w.reading : '？？？';
+  document.getElementById('arena-word-display').innerHTML = renderColoredWordHtml(w, 'text-xl sm:text-2xl');
+  updateArenaTypingDisplay();
 }
 
 function setupNextArenaTurn() {
@@ -3188,54 +3289,90 @@ function setupNextArenaTurn() {
       banner.className = 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-200 text-sky-950 border border-slate-900 mb-0.5';
       wordPool = arenaState.enemyDeck;
     }
-  } else if (arenaState.type === 'raid') {
-    const isP1 = arenaState.relayPlayer === 1;
-    const activeData = isP1 ? arenaState.p1Data : arenaState.p2Data;
-    arenaState.leftSprite = activeData.creature.id;
-    document.getElementById('arena-left-name').textContent = `${isP1 ? '🔵1P' : '🔴2P'}:${activeData.creature.name}`;
-    renderPixelSprite('arena-left-canvas', arenaState.leftSprite, spriteFrame);
+    pickNextArenaWord(wordPool);
+    arenaState.timeLeft = 100;
+    document.getElementById('arena-timer-label').textContent = 'じかん';
+    document.getElementById('arena-battle-log').textContent = 'よみがなを入力しよう！';
 
-    pill.textContent = isP1 ? '🔵 1Pの攻撃ターン' : '🔴 2Pの攻撃ターン';
-    pill.className = isP1
-      ? 'bg-sky-400 text-slate-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900'
-      : 'bg-rose-400 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900';
-    banner.textContent = `${isP1 ? '1P' : '2P'}の漢字ワザでロボダマを攻撃！`;
-    wordPool = activeData.deck;
-  } else if (arenaState.type === 'relay_vs') {
-    const isP1 = arenaState.vsRoundStage === 'p1_input';
-    const activeData = isP1 ? arenaState.p1Data : arenaState.p2Data;
-    pill.textContent = isP1 ? '🔵 1P パワーチャージ' : '🔴 2P パワーチャージ';
-    pill.className = isP1
-      ? 'bg-sky-400 text-slate-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900'
-      : 'bg-rose-400 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900';
-    banner.textContent = `${isP1 ? '🔵1P' : '🔴2P'}の入力ターン！速く打つほど威力アップ！`;
-    wordPool = activeData.deck;
+    if (arenaState.timerId) clearInterval(arenaState.timerId);
+    arenaState.timerId = setInterval(() => {
+      if (!arenaState.active || arenaState.pausedForPass) return;
+      arenaState.timeLeft -= 1.1;
+      document.getElementById('arena-time-bar').style.width = `${Math.max(0, arenaState.timeLeft)}%`;
+      if (arenaState.timeLeft <= 0) {
+        onArenaTimeOut();
+      }
+    }, 100);
+    return;
   }
 
-  const w = wordPool[Math.floor(Math.random() * wordPool.length)];
-  arenaState.currentWord = w;
-  arenaState.tokens = parseHiraganaTokens(w.reading);
-  arenaState.tokenIdx = 0;
-  arenaState.romaBuffer = '';
-  arenaState.flickBuffer = '';
-  arenaState.timeLeft = 100;
+  // 協力リレーレイド / 交互リレー対戦（10秒タイムアタック交代制）
+  const isRaid = arenaState.type === 'raid';
+  const activePlayerNum = isRaid ? arenaState.relayPlayer : (arenaState.vsRoundStage === 'p1_input' ? 1 : 2);
+  const activeData = activePlayerNum === 1 ? arenaState.p1Data : arenaState.p2Data;
 
-  // 防御ターンや対戦時は読みがいのある駆け引きのため、見習い設定でも低学年は表示・高学年はヒントに
-  document.getElementById('arena-furigana').textContent = save.difficulty === 'beginner' ? w.reading : '？？？';
-  document.getElementById('arena-word-display').innerHTML = renderColoredWordHtml(w, 'text-xl sm:text-2xl');
-  document.getElementById('arena-battle-log').textContent = 'よみがなを入力しよう！';
+  if (isRaid) {
+    arenaState.leftSprite = activeData.creature.id;
+    document.getElementById('arena-left-name').textContent = `${activePlayerNum === 1 ? '🔵1P' : '🔴2P'}:${activeData.creature.name}`;
+    renderPixelSprite('arena-left-canvas', arenaState.leftSprite, spriteFrame);
+  }
 
-  updateArenaTypingDisplay();
+  if (activePlayerNum === 1) arenaState.p1RoundHits = 0;
+  else arenaState.p2RoundHits = 0;
+
+  pill.textContent = activePlayerNum === 1 ? '🔵 1P（10秒アタック）' : '🔴 2P（10秒アタック）';
+  pill.className = activePlayerNum === 1
+    ? 'bg-sky-400 text-slate-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900'
+    : 'bg-rose-400 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900';
+  banner.textContent = isRaid
+    ? '10秒以内に何問打てるか連打でロボダマを攻撃！'
+    : '10秒以内に何問打てるかパワーをためよう！';
+
+  arenaState.relaySecLeft = RELAY_SECONDS;
+  document.getElementById('arena-timer-label').textContent = `${RELAY_SECONDS}.0秒`;
+  document.getElementById('arena-time-bar').style.width = '100%';
+  document.getElementById('arena-battle-log').textContent = '10秒でたくさん打ち切ろう！';
+  pickNextArenaWord(activeData.deck);
 
   if (arenaState.timerId) clearInterval(arenaState.timerId);
   arenaState.timerId = setInterval(() => {
     if (!arenaState.active || arenaState.pausedForPass) return;
-    arenaState.timeLeft -= 1.1; // 約9秒制限
-    document.getElementById('arena-time-bar').style.width = `${Math.max(0, arenaState.timeLeft)}%`;
-    if (arenaState.timeLeft <= 0) {
-      onArenaTimeOut();
+    arenaState.relaySecLeft = Math.max(0, +(arenaState.relaySecLeft - 0.1).toFixed(1));
+    document.getElementById('arena-timer-label').textContent = `${arenaState.relaySecLeft.toFixed(1)}秒`;
+    document.getElementById('arena-time-bar').style.width = `${(arenaState.relaySecLeft / RELAY_SECONDS) * 100}%`;
+    if (arenaState.relaySecLeft <= 0) {
+      handleRelayTenSecEnd();
     }
   }, 100);
+}
+
+function handleRelayTenSecEnd() {
+  clearInterval(arenaState.timerId);
+  if (!arenaState.active) return;
+
+  if (arenaState.type === 'raid') {
+    const hits = arenaState.relayPlayer === 1 ? arenaState.p1RoundHits : arenaState.p2RoundHits;
+    arenaState.relayPlayer = arenaState.relayPlayer === 1 ? 2 : 1;
+    arenaState.pausedForPass = true;
+    document.getElementById('relay-pass-title').textContent = `10秒しゅうりょう！（${hits}問ヒット）`;
+    document.getElementById('relay-pass-desc').textContent = `次は ${arenaState.relayPlayer === 1 ? '🔵 1P' : '🔴 2P'} に端末をわたそう！`;
+    document.getElementById('relay-pass-overlay').classList.remove('hidden');
+    return;
+  }
+
+  if (arenaState.type === 'relay_vs') {
+    if (arenaState.vsRoundStage === 'p1_input') {
+      arenaState.p1RoundPower = 15 + arenaState.p1RoundHits * 18;
+      arenaState.vsRoundStage = 'p2_input';
+      arenaState.pausedForPass = true;
+      document.getElementById('relay-pass-title').textContent = `🔵 1P 10秒しゅうりょう！（${arenaState.p1RoundHits}問）`;
+      document.getElementById('relay-pass-desc').textContent = '次は 🔴 2P の10秒チャレンジ！端末をわたそう！';
+      document.getElementById('relay-pass-overlay').classList.remove('hidden');
+    } else if (arenaState.vsRoundStage === 'p2_input') {
+      arenaState.p2RoundPower = 15 + arenaState.p2RoundHits * 18;
+      executeRelayVsClash();
+    }
+  }
 }
 
 function updateArenaTypingDisplay() {
@@ -3282,23 +3419,23 @@ function triggerArenaAttackAnimation(side, attrKey, labelText) {
   }
 
   const burst = document.createElement('div');
-  burst.className = 'text-xl font-extrabold text-amber-300 drop-shadow-[0_2px_0_#0f172a] animate-pop';
+  burst.className = 'text-base sm:text-lg font-extrabold text-amber-300 drop-shadow-[0_2px_0_#0f172a] animate-pop';
   burst.textContent = `${meta.fx} ${labelText}`;
   fxCenter.appendChild(burst);
   setTimeout(() => burst.remove(), 650);
 }
 
 function onArenaWordSolved() {
-  clearInterval(arenaState.timerId);
   const w = arenaState.currentWord;
-  const myC = CREATURES[save.creatureId] || CREATURES.egg;
 
   // 1) ひとりバトル / じゅもん対戦（攻防ミックス）
   if (arenaState.type === 'cpu' || arenaState.type === 'jumon') {
+    clearInterval(arenaState.timerId);
+    const eff = getEffectiveStats(CREATURES[save.creatureId], save.level, save.inheritedStats);
     if (arenaState.turnPhase === 'attack') {
       SFX.attack();
       const speedBonus = Math.round(arenaState.timeLeft * 0.15);
-      const dmg = Math.round(24 + (myC.atk * 0.25) + speedBonus);
+      const dmg = Math.round(24 + (eff.atk * 0.25) + speedBonus);
       arenaState.rightHp = Math.max(0, arenaState.rightHp - dmg);
       updateArenaHpUI();
       triggerArenaAttackAnimation('left', w.attr, `『${w.display}』${dmg}ダメージ！`);
@@ -3311,9 +3448,8 @@ function onArenaWordSolved() {
       arenaState.turnPhase = 'defense';
       setTimeout(setupNextArenaTurn, 700);
     } else {
-      // 防御ターン成功＝ガード＆カウンター！
       SFX.guard();
-      const counterDmg = 18;
+      const counterDmg = Math.max(18, Math.round(14 + eff.def * 0.12));
       arenaState.rightHp = Math.max(0, arenaState.rightHp - counterDmg);
       updateArenaHpUI();
       triggerArenaAttackAnimation('left', w.attr, `ガード＆反撃 ${counterDmg}！`);
@@ -3329,45 +3465,38 @@ function onArenaWordSolved() {
     return;
   }
 
-  // 2) 協力リレーレイド（対ロボダマ）
+  // 2) 協力リレーレイド（10秒間に連続ヒット！）
   if (arenaState.type === 'raid') {
     SFX.attack();
     const activeData = arenaState.relayPlayer === 1 ? arenaState.p1Data : arenaState.p2Data;
-    const dmg = Math.round(28 + (activeData.creature.atk * 0.3) + (arenaState.timeLeft * 0.15));
+    if (arenaState.relayPlayer === 1) arenaState.p1RoundHits++;
+    else arenaState.p2RoundHits++;
+
+    const dmg = Math.round(22 + (activeData.eff.atk * 0.22));
     arenaState.rightHp = Math.max(0, arenaState.rightHp - dmg);
     updateArenaHpUI();
-    triggerArenaAttackAnimation('left', w.attr, `協力アタック ${dmg}！`);
-    document.getElementById('arena-battle-log').textContent = `🤖 ロボダマに ${dmg} ダメージ！`;
+    triggerArenaAttackAnimation('left', w.attr, `${dmg}ダメージ！`);
+    document.getElementById('arena-battle-log').textContent = `🤖 ${activeData.creature.name} のワザ！ ${dmg}ダメージ！`;
 
     if (arenaState.rightHp <= 0) {
       handleArenaVictory();
       return;
     }
-
-    // 次のプレイヤーへリレー交代
-    arenaState.relayPlayer = arenaState.relayPlayer === 1 ? 2 : 1;
-    setTimeout(() => {
-      arenaState.pausedForPass = true;
-      document.getElementById('relay-pass-title').textContent = `次は ${arenaState.relayPlayer === 1 ? '🔵 1P' : '🔴 2P'} にバトンタッチ！`;
-      document.getElementById('relay-pass-desc').textContent = '端末を渡して、準備ができたらボタンを押してね！';
-      document.getElementById('relay-pass-overlay').classList.remove('hidden');
-    }, 650);
+    pickNextArenaWord(activeData.deck);
     return;
   }
 
-  // 3) 交互リレー対戦（1P入力 → 2P入力 → 激突バトル演出！）
+  // 3) 交互リレー対戦（10秒間に連続ヒットしてパワー蓄積！）
   if (arenaState.type === 'relay_vs') {
     SFX.type();
     if (arenaState.vsRoundStage === 'p1_input') {
-      arenaState.p1RoundPower = Math.round(30 + arenaState.timeLeft * 0.4);
-      arenaState.vsRoundStage = 'p2_input';
-      arenaState.pausedForPass = true;
-      document.getElementById('relay-pass-title').textContent = '🔵 1P入力完了！ 🔴 2Pへパス！';
-      document.getElementById('relay-pass-desc').textContent = '2Pの入力が終わると、2体のモジダマしぃが激突するぞ！';
-      document.getElementById('relay-pass-overlay').classList.remove('hidden');
+      arenaState.p1RoundHits++;
+      document.getElementById('arena-battle-log').textContent = `🔵 1P ヒット！ 今 ${arenaState.p1RoundHits} 問クリア！`;
+      pickNextArenaWord(arenaState.p1Data.deck);
     } else if (arenaState.vsRoundStage === 'p2_input') {
-      arenaState.p2RoundPower = Math.round(30 + arenaState.timeLeft * 0.4);
-      executeRelayVsClash();
+      arenaState.p2RoundHits++;
+      document.getElementById('arena-battle-log').textContent = `🔴 2P ヒット！ 今 ${arenaState.p2RoundHits} 問クリア！`;
+      pickNextArenaWord(arenaState.p2Data.deck);
     }
   }
 }
@@ -3384,52 +3513,54 @@ function executeRelayVsClash() {
   arenaState.pausedForPass = true;
   const p1C = arenaState.p1Data.creature;
   const p2C = arenaState.p2Data.creature;
+  const p1Eff = arenaState.p1Data.eff;
+  const p2Eff = arenaState.p2Data.eff;
 
   const mult1to2 = getElementMultiplier(p1C.attr, p2C.attr);
   const mult2to1 = getElementMultiplier(p2C.attr, p1C.attr);
 
-  const dmgTo2 = Math.max(8, Math.round((arenaState.p1RoundPower + p1C.atk * 0.4 - p2C.def * 0.25) * mult1to2));
-  const dmgTo1 = Math.max(8, Math.round((arenaState.p2RoundPower + p2C.atk * 0.4 - p1C.def * 0.25) * mult2to1));
+  const dmgTo2 = Math.max(12, Math.round((arenaState.p1RoundPower + p1Eff.atk * 0.35 - p2Eff.def * 0.2) * mult1to2));
+  const dmgTo1 = Math.max(12, Math.round((arenaState.p2RoundPower + p2Eff.atk * 0.35 - p1Eff.def * 0.2) * mult2to1));
 
-  document.getElementById('arena-turn-pill').textContent = '⚡ 激突バトル演出！';
-  document.getElementById('arena-role-banner').textContent = '相性＆ステータス反映でダメージ計算！';
+  document.getElementById('arena-turn-pill').textContent = '⚡ 相互攻撃アニメ！';
+  document.getElementById('arena-role-banner').textContent = 'お互いのワザがぶつかり合う！';
 
   // 1Pの攻撃アニメ
   SFX.attack();
   arenaState.rightHp = Math.max(0, arenaState.rightHp - dmgTo2);
-  updateArenaHpUI();
   const eff1 = mult1to2 > 1 ? '効果ばつぐん！' : '';
-  triggerArenaAttackAnimation('left', p1C.attr, `1P攻撃 ${dmgTo2}! ${eff1}`);
-  document.getElementById('arena-battle-log').textContent = `🔵1Pの攻撃！ 2Pに ${dmgTo2} ダメージ！${eff1}`;
+  triggerArenaAttackAnimation('left', p1C.attr, `1Pワザ発動！${eff1}`);
+  document.getElementById('arena-battle-log').textContent = `🔵 1P ${p1C.name} の攻撃！${eff1}`;
 
   setTimeout(() => {
-    if (arenaState.rightHp <= 0) {
-      stopArenaTimer();
-      openBattleMenu();
-      showDialog('🏆', '🔵 1P のしょうり！', `${p1C.name} が ${p2C.name} に打ち勝った！`);
-      return;
-    }
-
     // 2Pの攻撃アニメ
     SFX.attack();
     arenaState.leftHp = Math.max(0, arenaState.leftHp - dmgTo1);
-    updateArenaHpUI();
     const eff2 = mult2to1 > 1 ? '効果ばつぐん！' : '';
-    triggerArenaAttackAnimation('right', p2C.attr, `2P攻撃 ${dmgTo1}! ${eff2}`);
-    document.getElementById('arena-battle-log').textContent = `🔴2Pの反撃！ 1Pに ${dmgTo1} ダメージ！${eff2}`;
+    triggerArenaAttackAnimation('right', p2C.attr, `2Pワザ発動！${eff2}`);
+    document.getElementById('arena-battle-log').textContent = `🔴 2P ${p2C.name} の反撃！${eff2}`;
 
     setTimeout(() => {
-      if (arenaState.leftHp <= 0) {
+      if (arenaState.rightHp <= 0 || arenaState.leftHp <= 0) {
+        const p1Win = dmgTo2 >= dmgTo1 && arenaState.rightHp <= 0
+          ? true
+          : (arenaState.leftHp <= 0 ? false : arenaState.rightHp < arenaState.leftHp);
         stopArenaTimer();
         openBattleMenu();
-        showDialog('🏆', '🔴 2P のしょうり！', `${p2C.name} が ${p1C.name} に打ち勝った！`);
+        showDialog(
+          '🏆',
+          p1Win ? '🔵 1P のしょうり！！' : '🔴 2P のしょうり！！',
+          p1Win
+            ? `${p1C.name} のワザが決着をつけた！おめでとう！`
+            : `${p2C.name} のワザが決着をつけた！おめでとう！`
+        );
         return;
       }
 
-      // 次のラウンドへ（1P入力に戻る）
+      // 決着がつかなければリレー続行！
       arenaState.vsRoundStage = 'p1_input';
-      document.getElementById('relay-pass-title').textContent = 'つぎのラウンド！ 🔵 1Pへパス！';
-      document.getElementById('relay-pass-desc').textContent = '決着がつくまで交互に入力しよう！';
+      document.getElementById('relay-pass-title').textContent = 'まだしょうぶは つかない！';
+      document.getElementById('relay-pass-desc').textContent = 'つぎの10びょうへ！ 🔵 1Pに端末をわたそう！';
       document.getElementById('relay-pass-overlay').classList.remove('hidden');
     }, 950);
   }, 950);
@@ -3439,22 +3570,7 @@ function onArenaTimeOut() {
   clearInterval(arenaState.timerId);
   SFX.damage();
 
-  if (arenaState.type === 'relay_vs') {
-    if (arenaState.vsRoundStage === 'p1_input') {
-      arenaState.p1RoundPower = 10;
-      arenaState.vsRoundStage = 'p2_input';
-      arenaState.pausedForPass = true;
-      document.getElementById('relay-pass-title').textContent = '時間切れ！ 🔴 2Pへパス！';
-      document.getElementById('relay-pass-desc').textContent = '2Pの入力ターンだよ！';
-      document.getElementById('relay-pass-overlay').classList.remove('hidden');
-    } else {
-      arenaState.p2RoundPower = 10;
-      executeRelayVsClash();
-    }
-    return;
-  }
-
-  const dmg = arenaState.type === 'raid' ? (22 + arenaState.raidLevel * 5) : 28;
+  const dmg = 28;
   arenaState.leftHp = Math.max(0, arenaState.leftHp - dmg);
   updateArenaHpUI();
   triggerArenaAttackAnimation('right', 'fire', `こうげき ${dmg}！`);
@@ -3488,7 +3604,7 @@ function handleArenaVictory() {
       showDialog(
         '💠',
         '協力レイド討伐せいこう！！',
-        `ロボダマ（Lv.${arenaState.raidLevel}）を2人の力で撃破した！\n\n【ごほうび】\n・経験値 +${bonusExp} EXP\n・レイド限定アイテム「💠ギガチップ」ゲット！\n（ギガチップを持つと特別な超合金・究極進化が開放されるよ！）`
+        `ロボダマ（Lv.${arenaState.raidLevel}）を2人の力で撃破した！\n\n【ごほうび】\n・経験値 +${bonusExp} EXP\n・レイド限定アイテム「💠ギガチップ」ゲット！`
       );
     }, 550);
   } else {
@@ -3601,7 +3717,7 @@ function onShareKeyTap(playerNum, ch) {
 
 /**
  * ============================================================================
- * 14. 「ずかん」画面（全27種モンスター図鑑：詳細モーダルで動くドット絵表示！）
+ * 14. 「ずかん」画面（全27種・食べた漢字・きろく一覧）
  * ============================================================================
  */
 function refreshDexScreen() {
@@ -3609,27 +3725,37 @@ function refreshDexScreen() {
   document.getElementById('dex-progress-badge').textContent = `${save.discoveredIds.length} / ${totalMon} 発見`;
   document.getElementById('dex-kanji-total').textContent = save.eatenKanji.length;
   document.getElementById('dex-kanji-max').textContent = KANJI_BANK.length;
+  document.getElementById('dex-history-total').textContent = save.historyRecords.length;
   switchDexSubTab('creatures');
 }
 
 function switchDexSubTab(sub) {
   const btnC = document.getElementById('dex-sub-creatures');
   const btnK = document.getElementById('dex-sub-kanji');
+  const btnH = document.getElementById('dex-sub-history');
   const gridC = document.getElementById('dex-creatures-grid');
   const contK = document.getElementById('dex-kanji-container');
+  const contH = document.getElementById('dex-history-container');
+
+  btnC.className = 'border-2 border-slate-900 rounded-lg py-1 text-[11px] font-extrabold bg-white text-slate-600';
+  btnK.className = 'border-2 border-slate-900 rounded-lg py-1 text-[11px] font-extrabold bg-white text-slate-600';
+  btnH.className = 'border-2 border-slate-900 rounded-lg py-1 text-[11px] font-extrabold bg-white text-slate-600';
+  gridC.classList.add('hidden');
+  contK.classList.add('hidden');
+  contH.classList.add('hidden');
 
   if (sub === 'creatures') {
-    btnC.className = 'border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-amber-300 text-slate-900';
-    btnK.className = 'border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-white text-slate-600';
+    btnC.className = 'border-2 border-slate-900 rounded-lg py-1 text-[11px] font-extrabold bg-amber-300 text-slate-900';
     gridC.classList.remove('hidden');
-    contK.classList.add('hidden');
     renderCreatureDexGrid();
-  } else {
-    btnC.className = 'border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-white text-slate-600';
-    btnK.className = 'border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-emerald-300 text-slate-900';
-    gridC.classList.add('hidden');
+  } else if (sub === 'kanji') {
+    btnK.className = 'border-2 border-slate-900 rounded-lg py-1 text-[11px] font-extrabold bg-emerald-300 text-slate-900';
     contK.classList.remove('hidden');
     renderEatenKanjiDex();
+  } else {
+    btnH.className = 'border-2 border-slate-900 rounded-lg py-1 text-[11px] font-extrabold bg-indigo-300 text-slate-900';
+    contH.classList.remove('hidden');
+    renderHistoryRecords();
   }
 }
 
@@ -3660,7 +3786,6 @@ function renderCreatureDexGrid() {
     card.onclick = () => {
       SFX.tap();
       if (found) {
-        // ご指摘 반영：モーダル上部にそのキャラクターの動くドット絵を表示！
         showCreatureDetailModal(c);
       } else {
         showDialog('🔒', '未発見のモジダマしぃ', `【しんかのヒント】\n${c.hint}`);
@@ -3693,7 +3818,7 @@ function showCreatureDetailModal(c) {
   document.getElementById('modal-buttons').innerHTML = `
     <button onclick="closeModal()" class="btn-3d bg-sky-400 text-slate-900 font-extrabold px-5 py-1.5 rounded-xl text-xs">とじる</button>
   `;
-  document.getElementById('custom-modal').classList.remove('hidden');
+  openModalAndScrollCenter();
 }
 
 function renderEatenKanjiDex() {
@@ -3725,11 +3850,58 @@ function renderEatenKanjiDex() {
   }).join('');
 }
 
+function renderHistoryRecords() {
+  const cont = document.getElementById('dex-history-container');
+  if (!save.historyRecords || save.historyRecords.length === 0) {
+    cont.innerHTML = '<div class="bg-white border-2 border-slate-900 rounded-xl p-3 text-xs text-slate-500 text-center">まだ記録されたモジダマしぃがいないよ！<br>完全体や合体進化まで育てるとここに残るよ！</div>';
+    return;
+  }
+
+  cont.innerHTML = '';
+  save.historyRecords.forEach((rec, idx) => {
+    const row = document.createElement('div');
+    row.className = 'bg-white border-2 border-slate-900 rounded-xl p-2 flex items-center justify-between gap-2 shadow-sm';
+    const cvsId = `hist-cvs-${idx}`;
+    row.innerHTML = `
+      <div class="flex items-center gap-2 min-w-0">
+        <canvas id="${cvsId}" width="48" height="48" class="pixel-canvas w-11 h-11 shrink-0 bg-sky-50 rounded-lg border border-slate-300"></canvas>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-slate-900 truncate">第${rec.generation}代 ${rec.name} <span class="text-[10px] text-indigo-600">(${rec.stage})</span></div>
+          <div class="text-[10px] text-slate-500">🍙 ${rec.eatenCount}字 ／ じゅもん: <span class="font-extrabold text-slate-800">${rec.jumon}</span></div>
+        </div>
+      </div>
+      <button type="button" class="btn-3d bg-indigo-400 text-slate-900 font-extrabold px-2 py-1 rounded-lg text-[10px] shrink-0">
+        使う▶
+      </button>
+    `;
+    row.querySelector('button').onclick = () => {
+      SFX.tap();
+      switchTab('battle');
+      openBattleMenu(rec.jumon);
+    };
+    cont.appendChild(row);
+    renderPixelSprite(cvsId, rec.id, 0);
+  });
+}
+
 /**
  * ============================================================================
- * 15. モーダル＆リセット制御
+ * 15. モーダル（画面スクロール中央表示）＆累代たまご継承・リセット制御
  * ============================================================================
  */
+function openModalAndScrollCenter() {
+  const modal = document.getElementById('custom-modal');
+  modal.classList.remove('hidden');
+  const card = document.getElementById('modal-box-card');
+  if (card && card.scrollIntoView) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+  }
+  const device = document.getElementById('pet-device-root');
+  if (device && device.scrollIntoView) {
+    device.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
 function showDialog(icon, title, message, buttonsHtml = null) {
   modalSpriteId = null;
   document.getElementById('modal-sprite-wrap').classList.add('hidden');
@@ -3743,65 +3915,95 @@ function showDialog(icon, title, message, buttonsHtml = null) {
   document.getElementById('modal-buttons').innerHTML = buttonsHtml || `
     <button onclick="closeModal()" class="btn-3d bg-sky-400 text-slate-900 font-extrabold px-5 py-1.5 rounded-xl text-xs">OK</button>
   `;
-  document.getElementById('custom-modal').classList.remove('hidden');
+  openModalAndScrollCenter();
 }
 
 function closeModal() {
-  SFX.tap();
   modalSpriteId = null;
   document.getElementById('custom-modal').classList.add('hidden');
 }
 
+function getBestInheritedStatKey() {
+  const c = CREATURES[save.creatureId] || CREATURES.egg;
+  const eff = getEffectiveStats(c, save.level, save.inheritedStats);
+  if (eff.atk >= eff.def && eff.atk >= eff.spd) return { key: 'atk', label: 'こうげき' };
+  if (eff.def >= eff.atk && eff.def >= eff.spd) return { key: 'def', label: 'ぼうぎょ' };
+  return { key: 'spd', label: 'すばやさ' };
+}
+
 function confirmNewEgg() {
   SFX.tap();
+  const c = CREATURES[save.creatureId] || CREATURES.egg;
+  recordCurrentCharacterHistory();
+
+  const best = getBestInheritedStatKey();
+  const canBoost = (save.inheritedStats[best.key] || 0) < 3;
+  const giftWords = save.eatenKanji.slice(-6).map(w => w.display);
+  const giftText = giftWords.length > 0 ? giftWords.join('・') : 'まだなし';
+
   showDialog(
     '🥚',
-    'あたらしいタマゴから育てる？',
-    'いま育てているモジダマしぃを卒業して、新しいモジダマから育てます。\n（※図鑑・食べた漢字ワザ・ギガチップはすべて引き継がれます！）',
+    'あたらしいタマゴをむかえる？',
+    `第${save.generation}代 ${c.name} の記憶と力を次のタマゴへ引き継ぎます！\n\n` +
+    `・得意能力：${best.label} ${canBoost ? '+1（最大+3）' : '上限(+3)達成済み'}\n` +
+    `・おみやげワザ（最大6個）：${giftText}\n` +
+    `※図鑑・きろくはそのまま残るよ！`,
     `
       <button onclick="closeModal()" class="btn-3d bg-slate-200 text-slate-800 font-extrabold px-4 py-1.5 rounded-xl text-xs">やめる</button>
-      <button onclick="executeNewEgg()" class="btn-3d bg-indigo-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs">新タマゴへ！</button>
+      <button onclick="closeModal(); startNextGenerationEgg('${best.key}')" class="btn-3d bg-indigo-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs">世代交代する！</button>
     `
   );
 }
 
-function executeNewEgg() {
+function startNextGenerationEgg(bestKey) {
+  recordCurrentCharacterHistory();
+  if ((save.inheritedStats[bestKey] || 0) < 3) {
+    save.inheritedStats[bestKey] = (save.inheritedStats[bestKey] || 0) + 1;
+  }
+  // おみやげワザとして直近の漢字を最大6個保持
+  save.eatenKanji = save.eatenKanji.slice(-6);
+  save.generation = (save.generation || 1) + 1;
   save.creatureId = 'egg';
+  save.level = 1;
   save.exp = 0;
   save.love = 0;
   save.stats = { fire: 0, water: 0, wood: 0, metal: 0, mystery: 0 };
-  save.masterChallengeCount = 0;
+
+  if (!save.discoveredIds.includes('egg')) save.discoveredIds.push('egg');
   persistSave();
-  closeModal();
   refreshHomeScreen();
+  SFX.pet();
+  showDialog('🥚', `第${save.generation}代 モジダマ誕生！`, 'おみやげワザと累代パワーをひめた新しいタマゴだよ！');
 }
 
 function confirmFullReset() {
   SFX.tap();
   showDialog(
     '⚠️',
-    'すべてのデータをリセット？',
-    '図鑑や食べた漢字も含めて、完全に最初からやり直しますか？',
+    'ぜんぶリセットする？',
+    '図鑑・きろく・レベル・食べた漢字をすべて最初にもどします。よろしいですか？',
     `
       <button onclick="closeModal()" class="btn-3d bg-slate-200 text-slate-800 font-extrabold px-4 py-1.5 rounded-xl text-xs">やめる</button>
-      <button onclick="executeFullReset()" class="btn-3d bg-rose-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs">完全リセット</button>
+      <button onclick="executeFullReset()" class="btn-3d bg-rose-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs">リセットする</button>
     `
   );
 }
 
 function executeFullReset() {
-  const modeKeep = save.inputMode;
+  localStorage.removeItem(SAVE_KEY);
   save = JSON.parse(JSON.stringify(initialSaveData));
-  save.inputMode = modeKeep;
   persistSave();
   closeModal();
   refreshHomeScreen();
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-  initCustomFlickPad();
-  refreshHomeScreen();
-});
+/**
+ * ============================================================================
+ * 16. 初期化
+ * ============================================================================
+ */
+initCustomFlickPad();
+refreshHomeScreen();
 </script>
 </body>
 </html>
