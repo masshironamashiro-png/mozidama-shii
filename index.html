@@ -1,0 +1,3807 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>モジダマしぃ〜 | 電脳漢字ペット育成＆バトル</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background-color: #0f172a;
+      background-image:
+        radial-gradient(#1e293b 2px, transparent 2px),
+        radial-gradient(#1e293b 2px, #0f172a 2px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-pixel {
+      font-family: 'DotGothic16', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    /* 携帯デジタルペット筐体 */
+    .pet-device {
+      background: linear-gradient(155deg, #38bdf8 0%, #0284c7 55%, #0369a1 100%);
+      border: 4px solid #0f172a;
+      box-shadow:
+        0 10px 0 #075985,
+        0 18px 32px rgba(0, 0, 0, 0.55),
+        inset 0 4px 0 rgba(255, 255, 255, 0.45);
+      border-radius: 28px;
+    }
+
+    /* 液晶画面 */
+    .lcd-screen {
+      background-color: #f0f9ff;
+      border: 4px solid #0f172a;
+      box-shadow: inset 0 4px 12px rgba(15, 23, 42, 0.16);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lcd-scanlines::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(14, 116, 144, 0.03) 50%
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    canvas.pixel-canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* 立体ボタン */
+    .btn-3d {
+      border: 3px solid #0f172a;
+      box-shadow: 0 4px 0 #0f172a;
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.1s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0f172a;
+    }
+    .btn-3d:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* フリックキー */
+    .flick-btn {
+      position: relative;
+      border: 2.5px solid #0f172a;
+      box-shadow: 0 3px 0 #0f172a;
+      border-radius: 11px;
+      background: #ffffff;
+      transition: background-color 0.07s, transform 0.05s;
+    }
+    .flick-btn.active-touch {
+      background: #fef08a;
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0f172a;
+    }
+
+    .flick-bubble {
+      position: absolute;
+      z-index: 60;
+      background: #0f172a;
+      color: #fde047;
+      border: 3px solid #38bdf8;
+      border-radius: 12px;
+      padding: 3px 12px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      pointer-events: none;
+      transform: translate(-50%, -125%);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-bob {
+      animation: floatBob 1.7s ease-in-out infinite;
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeWrong 0.22s ease-in-out;
+    }
+
+    @keyframes popScale {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popScale 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes lungeRight {
+      0% { transform: translateX(0); }
+      45% { transform: translateX(46px) scale(1.15); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    .anim-lunge-right {
+      animation: lungeRight 0.35s ease-out;
+    }
+
+    @keyframes lungeLeft {
+      0% { transform: translateX(0) scaleX(-1); }
+      45% { transform: translateX(-46px) scaleX(-1.15) scaleY(1.15); }
+      100% { transform: translateX(0) scaleX(-1); }
+    }
+    .anim-lunge-left {
+      animation: lungeLeft 0.35s ease-out;
+    }
+
+    @keyframes flashEvo {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 0.96; }
+    }
+    .evo-flash-anim {
+      animation: flashEvo 0.32s ease-in-out infinite;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #64748b;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-1.5 sm:p-3">
+
+  <!-- 携帯デジタルペット筐体 -->
+  <div class="pet-device w-full max-w-md p-2.5 sm:p-4 flex flex-col gap-2">
+
+    <!-- トップヘッダー：ロゴ＆入力モード切替＆音 -->
+    <div class="flex items-center justify-between px-1">
+      <div class="flex items-center gap-1.5">
+        <span class="inline-block w-3 h-3 rounded-full bg-rose-400 border-2 border-slate-900"></span>
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-300 border-2 border-slate-900"></span>
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
+        <h1 class="font-pixel text-lg sm:text-xl font-bold text-white drop-shadow-[0_2px_0_#0f172a] ml-1">
+          モジダマしぃ〜
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="btn-toggle-input" onclick="toggleInputMode()"
+          class="bg-white hover:bg-amber-50 text-slate-900 border-2 border-slate-900 rounded-full px-2.5 py-0.5 text-xs font-extrabold shadow-sm active:translate-y-0.5 transition">
+          ⌨️ PCローマ字
+        </button>
+
+        <button id="btn-sound" onclick="toggleSound()"
+          class="bg-amber-300 hover:bg-amber-200 text-slate-900 border-2 border-slate-900 rounded-full w-7 h-7 flex items-center justify-center text-xs font-bold shadow-sm active:translate-y-0.5 transition"
+          title="効果音オン/オフ">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- メイン液晶スクリーン -->
+    <div id="lcd-container" class="lcd-screen lcd-scanlines w-full min-h-[530px] sm:min-h-[560px] flex flex-col justify-between bg-gradient-to-b from-sky-100 via-white to-emerald-50">
+
+      <!-- ==================== 画面1：へや（ホーム） ==================== -->
+      <div id="screen-home" class="flex-1 flex flex-col justify-between p-2.5 sm:p-3 z-10">
+        <!-- ステータスバー -->
+        <div class="bg-white/95 border-2 border-slate-900 rounded-xl p-2 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1 flex-wrap">
+              <span id="home-stage-badge" class="bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">タマゴ</span>
+              <span id="home-attr-badge" class="bg-slate-200 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-md">むぞくせい</span>
+              <span class="bg-sky-100 text-sky-800 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md">Lv.<span id="home-level">1</span></span>
+              <span id="home-giga-badge" class="hidden bg-amber-300 text-slate-900 border border-slate-900 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md" title="レイド報酬ギガチップ">💠×<span id="home-giga-count">0</span></span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-700 shrink-0">
+              <span>🍙<span id="home-eaten-count" class="text-sky-600">0</span></span>
+              <span title="なでなで回数">❤️<span id="home-love-count" class="text-rose-500">0</span></span>
+            </div>
+          </div>
+
+          <div class="flex items-baseline justify-between mt-1">
+            <h2 id="home-name" class="font-pixel text-xl sm:text-2xl font-bold text-slate-900">モジダマ</h2>
+            <div class="text-[10px] font-extrabold text-slate-600 flex gap-1.5">
+              <span class="text-rose-600">攻<span id="home-stat-atk">10</span></span>
+              <span class="text-sky-600">守<span id="home-stat-def">10</span></span>
+              <span class="text-emerald-600">速<span id="home-stat-spd">10</span></span>
+            </div>
+          </div>
+
+          <!-- 進化ゲージ -->
+          <div class="mt-1">
+            <div class="flex justify-between text-[10px] font-bold text-slate-600 mb-0.5">
+              <span>しんかゲージ</span>
+              <span id="home-exp-text">0 / 90 EXP</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full border-2 border-slate-900 overflow-hidden">
+              <div id="home-exp-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- お部屋背景＆キャラクター表示エリア -->
+        <div id="home-room-bg" class="relative flex-1 my-2 rounded-xl border-2 border-slate-900 bg-gradient-to-b from-sky-200/70 via-sky-50 to-emerald-200/80 flex flex-col items-center justify-center overflow-hidden min-h-[215px]">
+          <div class="absolute inset-0 opacity-20" style="background-image: linear-gradient(#0284c7 1px, transparent 1px), linear-gradient(90deg, #0284c7 1px, transparent 1px); background-size: 20px 20px;"></div>
+
+          <!-- 吹き出しセリフ -->
+          <div id="home-speech" class="relative z-10 max-w-[92%] bg-white border-2 border-slate-900 rounded-2xl px-3 py-1 text-xs sm:text-sm font-bold text-slate-800 shadow-sm mb-1 text-center animate-pop">
+            「モジモジ… 中からことばの音が聞こえるよ！」
+          </div>
+
+          <!-- ピクセルアートキャンバス（タップでなでられる） -->
+          <div id="pet-tap-zone" onclick="petCreature()" class="relative z-10 cursor-pointer p-1.5 active:scale-95 transition-transform" title="タップしてなでよう！">
+            <canvas id="home-canvas" width="128" height="128" class="pixel-canvas w-32 h-32 sm:w-36 sm:h-36 animate-bob"></canvas>
+            <div id="pet-fx-layer" class="absolute inset-0 pointer-events-none"></div>
+          </div>
+
+          <div class="w-24 h-3 bg-slate-900/20 rounded-full -mt-2"></div>
+
+          <!-- 左下：あたらしいタマゴ / リセット、右下：テスト進化 -->
+          <div class="absolute bottom-1.5 left-1.5 z-20 flex gap-1">
+            <button onclick="confirmNewEgg()" class="bg-white/90 hover:bg-white text-[10px] font-extrabold text-indigo-700 border border-slate-400 rounded-md px-1.5 py-0.5 shadow-sm">
+              🥚新タマゴ
+            </button>
+            <button onclick="confirmFullReset()" class="bg-white/80 hover:bg-white text-[10px] font-bold text-slate-500 border border-slate-400 rounded-md px-1.5 py-0.5">
+              リセット
+            </button>
+          </div>
+
+          <button onclick="debugInstantEvolve()" class="absolute bottom-1.5 right-1.5 z-20 bg-amber-300/95 hover:bg-amber-300 text-[10px] font-extrabold text-slate-900 border-2 border-slate-900 rounded-md px-2 py-0.5 shadow-sm">
+            ⚡テスト進化
+          </button>
+        </div>
+
+        <!-- 属性傾向バー -->
+        <div class="bg-white/95 border-2 border-slate-900 rounded-xl p-2">
+          <div class="text-[10px] font-bold text-slate-500 mb-1 flex justify-between">
+            <span>たべた漢字のぞくせい傾向</span>
+            <span id="home-dominant-label" class="text-indigo-600">バランスよく成長中</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1 text-center text-[11px] font-extrabold">
+            <div class="bg-rose-100 border border-rose-300 rounded-lg py-0.5 text-rose-700">🔥<span id="stat-fire">0</span></div>
+            <div class="bg-sky-100 border border-sky-300 rounded-lg py-0.5 text-sky-700">💧<span id="stat-water">0</span></div>
+            <div class="bg-emerald-100 border border-emerald-300 rounded-lg py-0.5 text-emerald-700">🌿<span id="stat-wood">0</span></div>
+            <div class="bg-amber-100 border border-amber-300 rounded-lg py-0.5 text-amber-700">⚔️<span id="stat-metal">0</span></div>
+            <div class="bg-purple-100 border border-purple-300 rounded-lg py-0.5 text-purple-700">🔮<span id="stat-mystery">0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 画面2：ごはん選択 ==================== -->
+      <div id="screen-feed" class="hidden flex-1 flex flex-col justify-between p-2.5 sm:p-3 z-10 overflow-y-auto">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-pixel text-lg font-bold text-slate-900">🍙 漢字ごはんをえらぶ</h2>
+            <span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-300">1回 6問</span>
+          </div>
+
+          <!-- 難易度切替 -->
+          <div class="bg-white border-2 border-slate-900 rounded-xl p-2 mb-2.5">
+            <div class="text-[11px] font-bold text-slate-600 mb-1">むずかしさ（達人モードで隠し進化ルート開放！）</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="diff-beginner" onclick="setDifficulty('beginner')"
+                class="border-2 border-slate-900 rounded-lg py-1.5 px-2 text-xs font-extrabold bg-amber-300 text-slate-900 shadow-sm">
+                🐣 見習い（ふりがなアリ）
+              </button>
+              <button id="diff-master" onclick="setDifficulty('master')"
+                class="border-2 border-slate-900 rounded-lg py-1.5 px-2 text-xs font-extrabold bg-slate-100 text-slate-600">
+                🔥 達人（ナシ / EXP1.5倍）
+              </button>
+            </div>
+          </div>
+
+          <!-- カテゴリタブ -->
+          <div class="grid grid-cols-2 gap-1.5 mb-2">
+            <button id="food-tab-element" onclick="switchFoodCategory('element')"
+              class="border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-sky-400 text-slate-900">
+              ✨ ぞくせいごはん
+            </button>
+            <button id="food-tab-grade" onclick="switchFoodCategory('grade')"
+              class="border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-white text-slate-600">
+              🏫 がくねんごはん
+            </button>
+          </div>
+
+          <!-- 属性ごはんリスト -->
+          <div id="food-list-element" class="grid grid-cols-1 gap-1.5">
+            <button onclick="startFeedingSession('element', 'fire')" class="btn-3d bg-rose-100 hover:bg-rose-200 rounded-xl p-2 flex items-center justify-between text-left">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">🔥</span>
+                <div>
+                  <div class="font-extrabold text-sm text-rose-900">火・光ごはん</div>
+                  <div class="text-[10px] text-rose-700">暖かい・光る・太陽・燃える・照らす など</div>
+                </div>
+              </div>
+              <span class="font-pixel text-xs bg-rose-500 text-white px-2 py-1 rounded-lg">あげる▶</span>
+            </button>
+
+            <button onclick="startFeedingSession('element', 'water')" class="btn-3d bg-sky-100 hover:bg-sky-200 rounded-xl p-2 flex items-center justify-between text-left">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">💧</span>
+                <div>
+                  <div class="font-extrabold text-sm text-sky-900">水・氷ごはん</div>
+                  <div class="text-[10px] text-sky-700">泳ぐ・冷たい・海・雪・流れる など</div>
+                </div>
+              </div>
+              <span class="font-pixel text-xs bg-sky-500 text-white px-2 py-1 rounded-lg">あげる▶</span>
+            </button>
+
+            <button onclick="startFeedingSession('element', 'wood')" class="btn-3d bg-emerald-100 hover:bg-emerald-200 rounded-xl p-2 flex items-center justify-between text-left">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">🌿</span>
+                <div>
+                  <div class="font-extrabold text-sm text-emerald-900">木・自然ごはん</div>
+                  <div class="text-[10px] text-emerald-700">森林・育てる・花・走る・集める など</div>
+                </div>
+              </div>
+              <span class="font-pixel text-xs bg-emerald-600 text-white px-2 py-1 rounded-lg">あげる▶</span>
+            </button>
+
+            <button onclick="startFeedingSession('element', 'metal')" class="btn-3d bg-amber-100 hover:bg-amber-200 rounded-xl p-2 flex items-center justify-between text-left">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">⚔️</span>
+                <div>
+                  <div class="font-extrabold text-sm text-amber-900">金・力ごはん</div>
+                  <div class="text-[10px] text-amber-700">強い・働く・鉄道・高い・守る など</div>
+                </div>
+              </div>
+              <span class="font-pixel text-xs bg-amber-600 text-white px-2 py-1 rounded-lg">あげる▶</span>
+            </button>
+
+            <button onclick="startFeedingSession('element', 'mystery')" class="btn-3d bg-purple-100 hover:bg-purple-200 rounded-xl p-2 flex items-center justify-between text-left">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">🔮</span>
+                <div>
+                  <div class="font-extrabold text-sm text-purple-900">ふしぎごはん</div>
+                  <div class="text-[10px] text-purple-700">新しい・調べる・宇宙・考える など</div>
+                </div>
+              </div>
+              <span class="font-pixel text-xs bg-purple-600 text-white px-2 py-1 rounded-lg">あげる▶</span>
+            </button>
+          </div>
+
+          <!-- 学年ごはんリスト -->
+          <div id="food-list-grade" class="hidden grid grid-cols-2 gap-2">
+            <button onclick="startFeedingSession('grade', 1)" class="btn-3d bg-white hover:bg-sky-50 rounded-xl p-2.5 text-left">
+              <div class="text-xs font-bold text-sky-600">小学1年生</div>
+              <div class="font-extrabold text-sm text-slate-900">はじめての漢字</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">収録：35問</div>
+            </button>
+            <button onclick="startFeedingSession('grade', 2)" class="btn-3d bg-white hover:bg-sky-50 rounded-xl p-2.5 text-left">
+              <div class="text-xs font-bold text-emerald-600">小学2年生</div>
+              <div class="font-extrabold text-sm text-slate-900">ぐんぐん漢字</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">収録：35問</div>
+            </button>
+            <button onclick="startFeedingSession('grade', 3)" class="btn-3d bg-white hover:bg-sky-50 rounded-xl p-2.5 text-left">
+              <div class="text-xs font-bold text-amber-600">小学3年生</div>
+              <div class="font-extrabold text-sm text-slate-900">ひろがる漢字</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">収録：35問</div>
+            </button>
+            <button onclick="startFeedingSession('grade', 4)" class="btn-3d bg-white hover:bg-sky-50 rounded-xl p-2.5 text-left">
+              <div class="text-xs font-bold text-orange-600">小学4年生</div>
+              <div class="font-extrabold text-sm text-slate-900">チャレンジ漢字</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">収録：35問</div>
+            </button>
+            <button onclick="startFeedingSession('grade', 5)" class="btn-3d bg-white hover:bg-sky-50 rounded-xl p-2.5 text-left">
+              <div class="text-xs font-bold text-rose-600">小学5年生</div>
+              <div class="font-extrabold text-sm text-slate-900">マスター漢字</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">収録：35問</div>
+            </button>
+            <button onclick="startFeedingSession('grade', 6)" class="btn-3d bg-white hover:bg-sky-50 rounded-xl p-2.5 text-left">
+              <div class="text-xs font-bold text-purple-600">小学6年生</div>
+              <div class="font-extrabold text-sm text-slate-900">でんせつの漢字</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">収録：35問</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 画面3：ごはん特訓（タイピング/フリック） ==================== -->
+      <div id="screen-play" class="hidden flex-1 flex flex-col justify-between p-2 sm:p-2.5 z-10">
+        <!-- 上部進捗バー -->
+        <div class="flex items-center justify-between gap-2 bg-white border-2 border-slate-900 rounded-xl px-2.5 py-1">
+          <div class="flex items-center gap-1.5">
+            <span id="play-category-badge" class="bg-sky-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-md">1年生</span>
+            <span class="text-xs font-extrabold text-slate-700"><span id="play-q-num">1</span> / 6 問</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="play-combo-badge" class="hidden bg-amber-300 border border-slate-900 text-[11px] font-extrabold px-2 py-0.5 rounded-full">
+              🔥<span id="play-combo">0</span>連続!
+            </span>
+            <button onclick="abortFeeding()" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 px-1.5 py-0.5 border border-slate-300 rounded">
+              やめる
+            </button>
+          </div>
+        </div>
+
+        <!-- 中央ステージ：漢字お題＆もぐもぐモンスター -->
+        <div id="play-stage" class="relative my-1.5 flex-1 rounded-xl border-2 border-slate-900 bg-gradient-to-b from-indigo-50 via-white to-sky-100 flex flex-col items-center justify-between p-2 overflow-hidden">
+          <div class="w-full flex items-center justify-between text-[11px] font-bold px-1">
+            <span id="play-word-attr" class="bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full">🔥 火・光</span>
+            <span id="play-word-grade" class="text-slate-500">1年生</span>
+          </div>
+
+          <!-- お題の漢字＋送り仮名カード -->
+          <div id="word-card" class="my-auto text-center px-3 py-1.5 bg-white/95 border-2 border-slate-900 rounded-2xl shadow-sm min-w-[215px]">
+            <div id="play-furigana" class="text-xs sm:text-sm font-bold text-sky-600 h-5">
+              あたたかい
+            </div>
+            <div id="play-word-display" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-wider my-0.5"></div>
+            <div class="mt-1 pt-1 border-t border-slate-200">
+              <div id="play-typed-hira" class="text-base sm:text-lg font-extrabold tracking-widest min-h-[26px]"></div>
+              <div id="play-romaji-guide" class="text-[11px] font-mono text-slate-500 h-4"></div>
+            </div>
+          </div>
+
+          <!-- 下部：ちびモンスター応援エリア -->
+          <div class="w-full flex items-center justify-center gap-2 mt-1">
+            <canvas id="play-canvas" width="64" height="64" class="pixel-canvas w-11 h-11 sm:w-12 sm:h-12 animate-bob"></canvas>
+            <div id="play-cheer" class="bg-slate-900 text-white text-xs font-bold px-3 py-1 rounded-full">
+              よみがなを うちこもう！
+            </div>
+          </div>
+
+          <div id="play-fx-layer" class="absolute inset-0 pointer-events-none z-20"></div>
+        </div>
+
+        <!-- 共通入力コントローラーコンテナ -->
+        <div id="shared-input-wrapper"></div>
+      </div>
+
+      <!-- ==================== 画面4：ごはん結果＆進化チェック ==================== -->
+      <div id="screen-result" class="hidden flex-1 flex flex-col justify-between p-3.5 z-10 text-center">
+        <div class="bg-white border-2 border-slate-900 rounded-2xl p-3 shadow-sm">
+          <div class="text-xs font-extrabold text-amber-600">🍙 ごちそうさまでした！</div>
+          <h2 class="font-pixel text-2xl font-bold text-slate-900 mt-0.5">もぐもぐ結果</h2>
+
+          <div class="grid grid-cols-3 gap-2 my-3">
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-xl p-2">
+              <div class="text-[10px] font-bold text-slate-500">たべた数</div>
+              <div class="text-lg font-extrabold text-sky-600"><span id="res-correct">6</span>/6</div>
+            </div>
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-2">
+              <div class="text-[10px] font-bold text-slate-500">せいかくさ</div>
+              <div class="text-lg font-extrabold text-emerald-600"><span id="res-accuracy">100</span>%</div>
+            </div>
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-2">
+              <div class="text-[10px] font-bold text-slate-500">ゲットEXP</div>
+              <div class="text-lg font-extrabold text-amber-600">+<span id="res-exp">60</span></div>
+            </div>
+          </div>
+
+          <div class="text-left bg-slate-50 border border-slate-200 rounded-xl p-2">
+            <div class="text-[11px] font-bold text-slate-600 mb-1">今回おぼえた漢字（たいせんのワザに追加！）：</div>
+            <div id="res-words-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- 進化発生バナー -->
+        <div id="res-evo-banner" class="hidden my-2 bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 border-4 border-slate-900 rounded-2xl p-3 animate-bounce">
+          <div class="font-pixel text-base font-bold text-rose-600">✨ しんかゲージが いっぱいになった！ ✨</div>
+          <button onclick="startEvolutionCutscene()" class="btn-3d mt-2 bg-rose-500 hover:bg-rose-400 text-white font-extrabold px-5 py-2 rounded-xl text-sm">
+            しんかを見守る！ ▶
+          </button>
+        </div>
+
+        <button id="res-back-home-btn" onclick="switchTab('home')" class="btn-3d w-full bg-sky-400 hover:bg-sky-300 text-slate-900 font-extrabold py-3 rounded-xl text-sm">
+          へやにもどる
+        </button>
+      </div>
+
+      <!-- ==================== 画面5：進化カットシーン ==================== -->
+      <div id="screen-evolution" class="hidden flex-1 flex flex-col items-center justify-center p-4 z-20 bg-slate-900 text-white text-center relative">
+        <div id="evo-flash" class="hidden absolute inset-0 bg-white z-30 evo-flash-anim pointer-events-none"></div>
+
+        <div id="evo-status-text" class="font-pixel text-lg sm:text-xl text-amber-300 mb-4">
+          おや！？ モジダマしぃの ようすが……！
+        </div>
+
+        <div class="relative p-4 rounded-3xl bg-slate-800 border-4 border-sky-400 shadow-[0_0_30px_rgba(56,189,248,0.55)]">
+          <canvas id="evo-canvas" width="128" height="128" class="pixel-canvas w-36 h-36 sm:w-44 sm:h-44"></canvas>
+        </div>
+
+        <div id="evo-result-box" class="hidden mt-4 animate-pop">
+          <div class="text-xs font-bold text-sky-300" id="evo-new-stage">幼年期 / むぞくせい</div>
+          <div class="font-pixel text-2xl sm:text-3xl font-bold text-amber-300 my-1" id="evo-new-name">ピコしぃ</div>
+          <p class="text-xs text-slate-200 max-w-xs mx-auto leading-relaxed" id="evo-new-desc">説明文</p>
+          <button onclick="switchTab('home')" class="btn-3d mt-4 bg-emerald-400 hover:bg-emerald-300 text-slate-900 font-extrabold px-6 py-2.5 rounded-xl text-sm">
+            やったね！ へやへもどる
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== 画面6：たいせん＆合体（全モード） ==================== -->
+      <div id="screen-battle" class="hidden flex-1 flex flex-col justify-between p-2 sm:p-2.5 z-10 overflow-y-auto">
+        <!-- バトルメニュー選択 -->
+        <div id="battle-menu-view" class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="font-pixel text-base sm:text-lg font-bold text-slate-900">⚔️ たいせん＆じゅもん合体</h2>
+            <span class="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+              ワザ数：<span id="battle-my-skill-count">0</span>字
+            </span>
+          </div>
+
+          <!-- ① ひとりバトル（攻防ミックス） -->
+          <div class="bg-gradient-to-r from-rose-100 to-orange-100 border-2 border-slate-900 rounded-xl p-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-xs sm:text-sm text-rose-950">⚔️ 1. ひとりバトル（攻防ミックス）</div>
+                <div class="text-[10px] text-rose-800">攻撃ターンは自分の漢字、防御ターンは相手の漢字を打ち返せ！</div>
+              </div>
+              <button onclick="startArenaBattle('cpu')" class="btn-3d bg-rose-500 hover:bg-rose-400 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs shrink-0">
+                対戦▶
+              </button>
+            </div>
+          </div>
+
+          <!-- ② じゅもん対戦 ＆ じゅもん合体進化 -->
+          <div class="bg-gradient-to-r from-indigo-100 to-purple-100 border-2 border-slate-900 rounded-xl p-2 space-y-1.5">
+            <div>
+              <div class="font-extrabold text-xs sm:text-sm text-indigo-950">📜 2. じゅもん対戦 ＆ 🧬じゅもん合体</div>
+              <div class="text-[10px] text-indigo-800">友だちのじゅもんで対戦したり、漢字の部首みたいに2体を合体進化！</div>
+            </div>
+
+            <div class="bg-white/90 border border-indigo-300 rounded-lg p-1.5">
+              <div class="flex items-center justify-between mb-0.5">
+                <span class="text-[10px] font-extrabold text-indigo-700">キミのじゅもん：</span>
+                <button onclick="copyMyJumon()" class="bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded active:scale-95">
+                  📋 コピー
+                </button>
+              </div>
+              <input id="my-jumon-output" type="text" readonly
+                class="w-full bg-slate-100 border border-slate-300 rounded px-2 py-0.5 text-[11px] font-mono text-slate-800 select-all" />
+            </div>
+
+            <div class="flex gap-1">
+              <input id="friend-jumon-input" type="text" placeholder="友だちのじゅもん(モジ-〇〇)を貼り付け"
+                class="flex-1 bg-white border-2 border-slate-900 rounded-lg px-2 py-1 text-[11px] font-bold focus:outline-none focus:border-indigo-500" />
+              <button onclick="startJumonBattle()" class="btn-3d bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold px-2 py-1 rounded-lg text-[11px] shrink-0">
+                対戦!
+              </button>
+              <button onclick="tryJumonFusion()" class="btn-3d bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-extrabold px-2 py-1 rounded-lg text-[11px] shrink-0">
+                🧬合体!
+              </button>
+            </div>
+          </div>
+
+          <!-- ③ 協力リレーレイド（対ロボダマLv1〜Lv5） -->
+          <div class="bg-gradient-to-r from-amber-100 to-yellow-100 border-2 border-slate-900 rounded-xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-xs sm:text-sm text-amber-950">🤖 3. 協力リレーレイド（対ロボダマ）</div>
+                <div class="text-[10px] text-amber-800">1台を順番に回して特訓メカ『ロボダマ』を撃破！報酬で💠ギガチップ！</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="raid-level-select" class="bg-white border-2 border-slate-900 rounded-lg px-2 py-1 text-xs font-extrabold text-slate-900 flex-1">
+                <option value="1">Lv.1 ロボダマ・Mk1 (HP 120)</option>
+                <option value="2">Lv.2 ロボダマ・ガード (HP 160)</option>
+                <option value="3">Lv.3 ロボダマ・ブレード (HP 200)</option>
+                <option value="4">Lv.4 ロボダマ・オメガ (HP 250)</option>
+                <option value="5">Lv.5 ギガロボダマ (HP 320)</option>
+              </select>
+              <button onclick="openRelaySetup('raid')" class="btn-3d bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold px-3 py-1 rounded-lg text-xs shrink-0">
+                出撃▶
+              </button>
+            </div>
+          </div>
+
+          <!-- ④ 交互リレー対戦 ＆ おすそわけ早打ち -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="openRelaySetup('versus')" class="btn-3d bg-sky-200 hover:bg-sky-300 rounded-xl p-2 text-left">
+              <div class="font-extrabold text-xs text-sky-950">🔄 4. 交互リレー対戦</div>
+              <div class="text-[10px] text-sky-800 leading-tight mt-0.5">2人入力後にアニメ激突！相性＆攻守反映HP戦</div>
+            </button>
+            <button onclick="startShareBattle()" class="btn-3d bg-emerald-200 hover:bg-emerald-300 rounded-xl p-2 text-left">
+              <div class="font-extrabold text-xs text-emerald-950">👥 5. おすそわけ早打ち</div>
+              <div class="text-[10px] text-emerald-800 leading-tight mt-0.5">上下分割の同時タップ早打ちミニゲーム！</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- リレーモード用：2Pパートナー設定モーダル風ビュー -->
+        <div id="relay-setup-view" class="hidden flex-1 flex flex-col justify-between bg-white border-2 border-slate-900 rounded-xl p-3">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 id="relay-setup-title" class="font-pixel text-base font-bold text-slate-900">🤖 協力リレーレイド準備</h3>
+              <button onclick="openBattleMenu()" class="text-xs font-bold bg-slate-200 px-2 py-0.5 rounded border border-slate-900">もどる</button>
+            </div>
+            <p class="text-[11px] text-slate-600 mb-2">
+              2人目のプレイヤーのモジダマしぃを設定しよう！（友だちの「じゅもん」を入れると、友だちのモジダマしぃ＆得意漢字で参戦できるよ！）
+            </p>
+
+            <div class="bg-sky-50 border border-sky-300 rounded-lg p-2 mb-2 text-xs">
+              <span class="font-extrabold text-sky-900">🔵 1P：</span>
+              <span id="relay-p1-summary" class="font-bold text-slate-800">じぶんのモジダマしぃ</span>
+            </div>
+
+            <div class="bg-rose-50 border border-rose-300 rounded-lg p-2 space-y-1.5">
+              <div class="text-xs font-extrabold text-rose-900">🔴 2P（友だち）の設定：</div>
+              <input id="relay-p2-jumon" type="text" placeholder="友だちのじゅもん（空欄ならレンタル相棒で参戦！）"
+                class="w-full bg-white border border-slate-400 rounded px-2 py-1 text-xs font-bold" />
+              <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+                <span>レンタル相棒を使う場合：</span>
+                <select id="relay-p2-preset" class="border border-slate-400 rounded px-1.5 py-0.5 bg-white">
+                  <option value="hinoshii">ヒノしぃ (🔥火・攻撃型)</option>
+                  <option value="mizushii">ミズしぃ (💧水・防御型)</option>
+                  <option value="kinoshii">キノしぃ (🌿木・スピード型)</option>
+                  <option value="metalshii">メタルしぃ (⚔️金・超防御型)</option>
+                  <option value="blazeshii">ブレイズしぃ (🔥火・成熟期)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="launchRelayMode()" class="btn-3d w-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold py-2.5 rounded-xl text-sm">
+            バトルスタート！ ▶
+          </button>
+        </div>
+
+        <!-- ドット絵バトルアリーナ（ひとり攻防ミックス / じゅもん対戦 / 協力リレーレイド / 交互リレー対戦 共通） -->
+        <div id="arena-battle-view" class="hidden flex-1 flex flex-col justify-between">
+          <!-- 上部：HP＆キャラクター対峙フィールド -->
+          <div class="bg-slate-900 text-white border-2 border-slate-900 rounded-xl p-2 relative overflow-hidden">
+            <!-- HPバー -->
+            <div class="grid grid-cols-2 gap-2 mb-1.5 relative z-10">
+              <div>
+                <div class="flex justify-between text-[10px] font-extrabold text-sky-300">
+                  <span id="arena-left-name" class="truncate">じぶん</span>
+                  <span id="arena-left-hp-text">100/100</span>
+                </div>
+                <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden mt-0.5">
+                  <div id="arena-left-hp-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 100%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[10px] font-extrabold text-rose-300">
+                  <span id="arena-right-name" class="truncate">あいて</span>
+                  <span id="arena-right-hp-text">100/100</span>
+                </div>
+                <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden mt-0.5">
+                  <div id="arena-right-hp-bar" class="h-full bg-rose-500 transition-all duration-300" style="width: 100%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ドット絵対峙ステージ -->
+            <div class="relative h-24 rounded-lg bg-gradient-to-b from-indigo-950 via-slate-800 to-emerald-950 border border-slate-700 flex items-center justify-between px-5 overflow-hidden">
+              <div class="absolute inset-0 opacity-20" style="background-image: linear-gradient(#38bdf8 1px, transparent 1px), linear-gradient(90deg, #38bdf8 1px, transparent 1px); background-size: 16px 16px;"></div>
+
+              <!-- 左キャラ（味方） -->
+              <div class="relative z-10 flex flex-col items-center">
+                <canvas id="arena-left-canvas" width="64" height="64" class="pixel-canvas w-16 h-16 animate-bob"></canvas>
+              </div>
+
+              <!-- 中央ワザエフェクト表示レイヤー -->
+              <div id="arena-fx-center" class="relative z-20 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span id="arena-turn-pill" class="bg-amber-400 text-slate-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900">
+                  ⚔️ こうげきターン
+                </span>
+              </div>
+
+              <!-- 右キャラ（相手 / ロボダマ / 2P） -->
+              <div class="relative z-10 flex flex-col items-center">
+                <canvas id="arena-right-canvas" width="64" height="64" class="pixel-canvas w-16 h-16 animate-bob" style="transform: scaleX(-1);"></canvas>
+              </div>
+            </div>
+
+            <!-- 制限時間＆逃げる -->
+            <div class="flex items-center gap-2 mt-1.5 relative z-10">
+              <span class="text-[10px] font-bold text-amber-300 shrink-0">じかん</span>
+              <div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                <div id="arena-time-bar" class="h-full bg-amber-400 transition-all duration-100" style="width: 100%"></div>
+              </div>
+              <button onclick="exitArenaBattle()" class="text-[10px] bg-slate-700 hover:bg-slate-600 px-2 py-0.5 rounded text-slate-200">やめる</button>
+            </div>
+          </div>
+
+          <!-- 中央：漢字お題カード（リレー交代オーバーレイ対応） -->
+          <div id="arena-word-box" class="my-1.5 flex-1 bg-white border-2 border-slate-900 rounded-xl p-2 flex flex-col items-center justify-center text-center relative">
+            <div id="arena-role-banner" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-200 text-slate-900 border border-slate-900 mb-0.5">
+              自分のとくい漢字で攻撃！
+            </div>
+            <div id="arena-furigana" class="text-xs font-bold text-sky-600 h-4">かざん</div>
+            <div id="arena-word-display" class="text-2xl sm:text-3xl font-extrabold text-slate-900 my-0.5">火山</div>
+            <div class="w-full max-w-[230px] pt-1 border-t border-slate-200">
+              <div id="arena-typed-hira" class="text-base font-extrabold tracking-widest min-h-[22px]"></div>
+              <div id="arena-romaji-guide" class="text-[10px] font-mono text-slate-500 h-3.5"></div>
+            </div>
+            <div id="arena-battle-log" class="mt-0.5 text-[11px] font-bold text-rose-600 h-4">よみがなを入力しよう！</div>
+
+            <!-- 端末交代パス案内オーバーレイ（リレー用） -->
+            <div id="relay-pass-overlay" class="hidden absolute inset-0 bg-slate-900/95 text-white rounded-lg z-30 flex flex-col items-center justify-center p-3 text-center">
+              <div class="text-2xl mb-1">📱👉</div>
+              <div id="relay-pass-title" class="font-pixel text-base text-amber-300 font-bold">つぎのひとに わたしてね！</div>
+              <p id="relay-pass-desc" class="text-xs text-sky-200 mt-1 mb-3">2Pのターンだよ！準備ができたらボタンを押そう！</p>
+              <button onclick="confirmRelayPass()" class="btn-3d bg-emerald-400 text-slate-900 font-extrabold px-5 py-2 rounded-xl text-xs">
+                じゅんびOK！ ▶
+              </button>
+            </div>
+          </div>
+
+          <!-- 下部：共通入力パッド -->
+          <div id="battle-input-wrapper"></div>
+        </div>
+
+        <!-- おすそわけ2人バトル画面（ミニゲーム枠） -->
+        <div id="share-battle-arena" class="hidden flex-1 flex flex-col justify-between gap-1.5">
+          <div class="bg-rose-100 border-2 border-slate-900 rounded-xl p-2 flex flex-col justify-between transform rotate-180">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-extrabold text-rose-800">🔴 2P（うえ）</span>
+              <span class="text-xs font-extrabold text-rose-600" id="share-p2-stars">☆☆☆</span>
+            </div>
+            <div class="bg-white border border-slate-900 rounded-lg px-2 py-1 text-center mb-1.5">
+              <div class="text-[10px] font-bold text-rose-500 h-3.5" id="share-p2-furi"></div>
+              <div class="text-xl font-extrabold text-slate-900" id="share-p2-word">火</div>
+              <div class="text-xs font-extrabold text-emerald-600 h-4" id="share-p2-typed"></div>
+            </div>
+            <div id="share-p2-keys" class="grid grid-cols-5 gap-1"></div>
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-900 text-white px-3 py-1 rounded-lg text-xs font-bold">
+            <span>👥 おすそわけ早打ち（3本先取）</span>
+            <button onclick="exitShareBattle()" class="bg-slate-700 px-2 py-0.5 rounded text-[10px]">おわる</button>
+          </div>
+
+          <div class="bg-sky-100 border-2 border-slate-900 rounded-xl p-2 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-extrabold text-sky-800">🔵 1P（した）</span>
+              <span class="text-xs font-extrabold text-sky-600" id="share-p1-stars">☆☆☆</span>
+            </div>
+            <div class="bg-white border border-slate-900 rounded-lg px-2 py-1 text-center mb-1.5">
+              <div class="text-[10px] font-bold text-sky-500 h-3.5" id="share-p1-furi"></div>
+              <div class="text-xl font-extrabold text-slate-900" id="share-p1-word">火</div>
+              <div class="text-xs font-extrabold text-emerald-600 h-4" id="share-p1-typed"></div>
+            </div>
+            <div id="share-p1-keys" class="grid grid-cols-5 gap-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 画面7：ずかん（全27種＆食べた漢字） ==================== -->
+      <div id="screen-dex" class="hidden flex-1 flex flex-col justify-between p-2.5 sm:p-3 z-10 overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-pixel text-lg font-bold text-slate-900">📖 モジダマしぃ〜図鑑</h2>
+          <span id="dex-progress-badge" class="bg-emerald-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">1 / 27 発見</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 mb-2">
+          <button id="dex-sub-creatures" onclick="switchDexSubTab('creatures')"
+            class="border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-amber-300 text-slate-900">
+            👾 モジダマしぃ (全27種)
+          </button>
+          <button id="dex-sub-kanji" onclick="switchDexSubTab('kanji')"
+            class="border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-white text-slate-600">
+            🀄 たべた漢字 (<span id="dex-kanji-total">0</span>/<span id="dex-kanji-max">210</span>)
+          </button>
+        </div>
+
+        <!-- モジダマ一覧グリッド -->
+        <div id="dex-creatures-grid" class="flex-1 overflow-y-auto grid grid-cols-3 gap-1.5 pr-1"></div>
+
+        <!-- たべた漢字一覧 -->
+        <div id="dex-kanji-container" class="hidden flex-1 overflow-y-auto bg-white border-2 border-slate-900 rounded-xl p-2">
+          <div class="flex items-center justify-between mb-2 pb-1 border-b border-slate-200">
+            <span class="text-[11px] font-bold text-slate-600">コンプリート率：<span id="dex-kanji-rate" class="text-indigo-600 font-extrabold">0%</span></span>
+            <select id="dex-kanji-grade-filter" onchange="renderEatenKanjiDex()" class="text-xs border border-slate-300 rounded px-1.5 py-0.5 font-bold">
+              <option value="all">すべて表示</option>
+              <option value="1">1年生</option>
+              <option value="2">2年生</option>
+              <option value="3">3年生</option>
+              <option value="4">4年生</option>
+              <option value="5">5年生</option>
+              <option value="6">6年生</option>
+            </select>
+          </div>
+          <div id="dex-kanji-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- カスタムモーダルダイアログ（図鑑詳細では動くドット絵Canvas表示！） -->
+      <div id="custom-modal" class="hidden absolute inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-slate-900 rounded-2xl p-4 max-w-xs w-full text-center shadow-xl animate-pop">
+          <div id="modal-icon" class="text-3xl mb-1">✨</div>
+          <div id="modal-sprite-wrap" class="hidden my-1 flex justify-center">
+            <div class="bg-sky-100 border-2 border-slate-900 rounded-2xl p-2 inline-block">
+              <canvas id="modal-sprite-canvas" width="96" height="96" class="pixel-canvas w-24 h-24"></canvas>
+            </div>
+          </div>
+          <h3 id="modal-title" class="font-pixel text-lg font-bold text-slate-900">タイトル</h3>
+          <div id="modal-stats-row" class="hidden justify-center gap-2 my-1 text-[11px] font-extrabold"></div>
+          <p id="modal-message" class="text-xs text-slate-600 mt-1.5 mb-3 leading-relaxed whitespace-pre-line">メッセージ</p>
+          <div id="modal-buttons" class="flex gap-2 justify-center">
+            <button onclick="closeModal()" class="btn-3d bg-sky-400 text-slate-900 font-extrabold px-5 py-1.5 rounded-xl text-xs">OK</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 下部ナビゲーションタブ（へや・ごはん・たいせん・ずかん） -->
+    <div id="bottom-nav" class="grid grid-cols-4 gap-2 pt-0.5">
+      <button id="nav-home" onclick="switchTab('home')" class="btn-3d bg-amber-300 text-slate-900 rounded-xl py-1.5 flex flex-col items-center justify-center">
+        <span class="text-base leading-none">🏠</span>
+        <span class="text-[11px] font-extrabold mt-0.5">へや</span>
+      </button>
+      <button id="nav-feed" onclick="switchTab('feed')" class="btn-3d bg-white text-slate-900 rounded-xl py-1.5 flex flex-col items-center justify-center">
+        <span class="text-base leading-none">🍙</span>
+        <span class="text-[11px] font-extrabold mt-0.5">ごはん</span>
+      </button>
+      <button id="nav-battle" onclick="switchTab('battle')" class="btn-3d bg-white text-slate-900 rounded-xl py-1.5 flex flex-col items-center justify-center">
+        <span class="text-base leading-none">⚔️</span>
+        <span class="text-[11px] font-extrabold mt-0.5">たいせん</span>
+      </button>
+      <button id="nav-dex" onclick="switchTab('dex')" class="btn-3d bg-white text-slate-900 rounded-xl py-1.5 flex flex-col items-center justify-center">
+        <span class="text-base leading-none">📖</span>
+        <span class="text-[11px] font-extrabold mt-0.5">ずかん</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- 共有入力コンポーネント -->
+  <div id="reusable-input-dock" class="hidden">
+    <!-- PCローマ字入力ガイド -->
+    <div id="input-area-pc" class="bg-slate-900 text-white rounded-xl p-2 text-center border-2 border-slate-900">
+      <div class="text-xs font-bold text-sky-300">⌨️ キーボードでローマ字入力してね！</div>
+      <div class="text-[10px] text-slate-300 mt-0.5">
+        「し」→ <code class="bg-slate-800 px-1 rounded text-amber-300">si</code>/<code class="bg-slate-800 px-1 rounded text-amber-300">shi</code>　
+        「ん」→ <code class="bg-slate-800 px-1 rounded text-amber-300">nn</code>
+      </div>
+      <input id="hidden-romaji-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+        class="mt-1 w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1 text-center text-xs text-white focus:outline-none focus:border-amber-400"
+        placeholder="ここをタップして入力もOK" />
+    </div>
+
+    <!-- スマホ用カスタム12キーフリックパッド（指定配置厳守） -->
+    <div id="input-area-flick" class="hidden relative bg-slate-200 border-2 border-slate-900 rounded-xl p-1.5">
+      <div id="flick-preview" class="flick-bubble hidden">あ</div>
+
+      <div class="grid grid-cols-4 gap-1 text-center">
+        <!-- 1行目 -->
+        <button type="button" class="flick-btn py-1.5 font-extrabold text-base text-slate-900"
+          data-center="あ" data-left="い" data-up="う" data-right="え" data-down="お">
+          あ<span class="block text-[8px] font-normal text-slate-400 leading-none">い う え お</span>
+        </button>
+        <button type="button" class="flick-btn py-1.5 font-extrabold text-base text-slate-900"
+          data-center="か" data-left="き" data-up="く" data-right="け" data-down="こ">
+          か<span class="block text-[8px] font-normal text-slate-400 leading-none">き く け こ</span>
+        </button>
+        <button type="button" class="flick-btn py-1.5 font-extrabold text-base text-slate-900"
+          data-center="さ" data-left="し" data-up="す" data-right="せ" data-down="そ">
+          さ<span class="block text-[8px] font-normal text-slate-400 leading-none">し す せ そ</span>
+        </button>
+        <button type="button" onclick="handleFlickBackspace()"
+          class="flick-btn py-1.5 font-extrabold text-xs bg-rose-100 text-rose-800 flex flex-col items-center justify-center">
+          <span>⌫</span><span class="text-[9px]">けす</span>
+        </button>
+
+        <!-- 2行目 -->
+        <button type="button" class="flick-btn py-1.5 font-extrabold text-base text-slate-900"
+          data-center="た" data-left="ち" data-up="つ" data-right="て" data-down="と">
+          た<span class="block text-[8px] font-normal text-slate-400 leading-none">ち つ て と</span>
+        </button>
+        <button type="button" class="flick-btn py-1.5 font-extrabold text-base text-slate-900"
+          data-center="な" data-left="に" data-up="ぬ" data-right="ね" data-down="の">
+          な<span class="block text-[8px] font-normal text-slate-400 leading-none">に ぬ ね の</span>
+        </button>
+        <button type="button" class="flick-btn py-1.5 font-extrabold text-base text-slate-900"
+          data-center="は" data-left="ひ" data-up="ふ" data-right="へ" data-down="ほ">
+          は<span class="block text-[8px] font-normal text-slate-400 leading-none">ひ ふ へ ほ</span>
+        </button>
+        <button type="button" onclick="handleSkipAction()"
+          class="flick-btn py-1.5 font-extrabold text-xs bg-amber-100 text-amber-900 flex flex-col items-center justify-center">
+          <span>⏭</span><span class="text-[9px]">パス</span>
+        </button>
+
+        <!-- 3行目：や（タップ=や、上=ゆ、下=よ） -->
+        <button type="button" class="flick-btn py-1.5 font-extrabold text-base text-slate-900"
+          data-center="ま" data-left="み" data-up="む" data-right="め" data-down="も">
+          ま<span class="block text-[8px] font-normal text-slate-400 leading-none">み む め も</span>
+        </button>
+        <button type="button" class="flick-btn py-1.5 font-extrabold text-base text-slate-900"
+          data-center="や" data-left="" data-up="ゆ" data-right="" data-down="よ">
+          や<span class="block text-[8px] font-normal text-slate-400 leading-none">↑ゆ ↓よ</span>
+        </button>
+        <button type="button" class="flick-btn py-1.5 font-extrabold text-base text-slate-900"
+          data-center="ら" data-left="り" data-up="る" data-right="れ" data-down="ろ">
+          ら<span class="block text-[8px] font-normal text-slate-400 leading-none">り る れ ろ</span>
+        </button>
+        <button type="button" onclick="clearFlickBuffer()"
+          class="flick-btn py-1.5 font-extrabold text-xs bg-slate-100 text-slate-700 flex flex-col items-center justify-center">
+          <span>🔄</span><span class="text-[9px]">全けし</span>
+        </button>
+
+        <!-- 4行目：左下=゛゜小 -->
+        <button type="button" onclick="handleFlickDakuten()"
+          class="flick-btn py-1.5 font-extrabold text-sm bg-sky-100 text-sky-900">
+          ゛゜小<span class="block text-[8px] font-normal text-sky-700 leading-none">にごり・小</span>
+        </button>
+        <button type="button" class="flick-btn py-1.5 font-extrabold text-base text-slate-900"
+          data-center="わ" data-left="を" data-up="ん" data-right="ー" data-down="">
+          わ<span class="block text-[8px] font-normal text-slate-400 leading-none">を ん ー</span>
+        </button>
+        <div class="col-span-2 bg-emerald-100 border-2 border-emerald-600 rounded-xl flex items-center justify-center px-1.5 text-center">
+          <span class="text-[10px] font-extrabold text-emerald-900 leading-tight">
+            ✨ 正しい読みがそろうと<br>自動でアタック＆もぐもぐ！
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. Web Audio API ピコピコ効果音
+ * ============================================================================
+ */
+let soundEnabled = true;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) audioCtx = new AudioContext();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function playBeep(freq, duration = 0.08, type = 'square', volume = 0.08, delay = 0) {
+  if (!soundEnabled) return;
+  try {
+    ensureAudio();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  } catch (e) {}
+}
+
+const SFX = {
+  tap: () => playBeep(520, 0.05, 'square', 0.06),
+  type: () => playBeep(690, 0.04, 'triangle', 0.07),
+  wrong: () => playBeep(165, 0.14, 'sawtooth', 0.08),
+  eat: () => {
+    playBeep(587.33, 0.07, 'square', 0.08, 0);
+    playBeep(880, 0.12, 'square', 0.09, 0.07);
+  },
+  attack: () => {
+    playBeep(440, 0.06, 'square', 0.09, 0);
+    playBeep(659.25, 0.06, 'square', 0.09, 0.05);
+    playBeep(987.77, 0.12, 'square', 0.1, 0.1);
+  },
+  guard: () => {
+    playBeep(523.25, 0.05, 'triangle', 0.09, 0);
+    playBeep(783.99, 0.1, 'triangle', 0.09, 0.05);
+  },
+  damage: () => {
+    playBeep(220, 0.08, 'sawtooth', 0.09, 0);
+    playBeep(140, 0.15, 'sawtooth', 0.09, 0.07);
+  },
+  pet: () => {
+    playBeep(784, 0.06, 'sine', 0.09, 0);
+    playBeep(1046.5, 0.11, 'sine', 0.09, 0.06);
+  },
+  evolve: () => {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
+    notes.forEach((n, idx) => playBeep(n, 0.12, 'square', 0.09, idx * 0.1));
+  }
+};
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+  if (soundEnabled) SFX.tap();
+}
+
+/**
+ * ============================================================================
+ * 2. 全27種モジダマしぃ ＋ トレーニングメカ『ロボダマ』スプライト定義
+ * ============================================================================
+ */
+const PALETTE = {
+  '.': null,
+  'K': '#0f172a', 'W': '#ffffff', 'R': '#ef4444', 'O': '#f97316',
+  'Y': '#facc15', 'G': '#22c55e', 'L': '#86efac', 'B': '#3b82f6',
+  'C': '#38bdf8', 'I': '#bae6fd', 'P': '#a855f7', 'V': '#e9d5ff',
+  'M': '#ec4899', 'H': '#fbcfe8', 'S': '#94a3b8', 'D': '#475569',
+  'N': '#92400e', 'T': '#fde68a'
+};
+
+const SPRITES = {
+  egg: [
+    [
+      "................","......KKKK......","....KKWWWWKK....","...KWCCWWCCWK...",
+      "..KWCCWWWWCCWK..","..KWWWWWWWWWWK..",".KWWYYWWWWYYWWK.",".KWYYYYWWYYYYWK.",
+      ".KWWYYWWWWYYWWK.",".KWWWWWWWWWWWWK.","..KWMMWWWWMMWK..","..KWMMWWWWMMWK..",
+      "...KWWWWWWWWK...","....KKWWWWKK....","......KKKK......","................"
+    ],
+    [
+      "................",".....KKKK.......","...KKWWWWKK.....","..KWCCWWCCWK....",
+      ".KWCCWWWWCCWK...",".KWWWWWWWWWWK...","KWWYYWWWWYYWWK..","KWYYYYWWYYYYWK..",
+      "KWWYYWWWWYYWWK..",".KWWWWWWWWWWWWK.","..KWMMWWWWMMWK..","..KWMMWWWWMMWK..",
+      "...KWWWWWWWWK...","....KKWWWWKK....","......KKKK......","................"
+    ]
+  ],
+  pikoshii: [
+    [
+      "................",".......KK.......","......KYYK......",".....KKKKKK.....",
+      "....KCCCCCCK....","...KCCCCCCCCK...","..KCCWCCCCWCCK..","..KCCKCCCCKCCK..",
+      "..KCCCCCCCCCCK..","..KCCCMMMMCCCK..","...KCCCCCCCCK...","....KKKKKKKK....",
+      ".....KK..KK.....","................","................","................"
+    ],
+    [
+      ".......KK.......","......KWWK......",".....KKKKKK.....","....KCCCCCCK....",
+      "...KCCCCCCCCK...","..KCCWCCCCWCCK..","..KCCKCCCCKCCK..","..KCCCCCCCCCCK..",
+      "..KCCCMMMMCCCK..","...KCCCCCCCCK...","....KKKKKKKK....","....KK....KK....",
+      "................","................","................","................"
+    ]
+  ],
+  hinoshii: [
+    [
+      ".......RR.......","......ROOR......",".....ROYYOR.....","....KKKKKKKK....",
+      "...KOOOOOOOO K..".replace(" ",""),"..KOOWOOOOWOOK..","..KOOKOOOOKOOK..","..KOOOOOOOOOOK..",
+      "..KOOYYYYYYOOK..","...KOOYYYYOOK...","...KOOOKKOOOK...","....KK....KK....",
+      "................","................","................","................"
+    ],
+    [
+      "......RR........",".....ROOR..R....","....ROYYORRO....","....KKKKKKKK....",
+      "...KOOOOOOOO K..".replace(" ",""),"..KOOWOOOOWOOK..","..KOOKOOOOKOOK..","..KOOOOOOOOOOK..",
+      "..KOOYYYYYYOOK..","...KOOYYYYOOK...","..KOOOK..KOOOK..","...KK......KK...",
+      "................","................","................","................"
+    ]
+  ],
+  mizushii: [
+    [
+      "......KKKK......",".....KCCCCK.....","...KKCCCCCCKK...","..KCCCCCCCCCCK..",
+      ".KCCCWCCCCWCCCK.",".KCCCKCCCCKCCCK.",".KCCCCCCCCCCCCK.",".KCCCIIIIIICCCK.",
+      "..KCCIIIIIIICK..","...KKCCCCCCKK...",".....KKKKKK.....","................",
+      "................","................","................","................"
+    ],
+    [
+      "................","......KKKK......",".....KCCCCK.....","..KKCCCCCCCCKK..",
+      ".KCCCCCCCCCCCCK.","KCCCCWCCCCWCCCCK","KCCCCKCCCCKCCCCK","KCCCCCCCCCCCCCCK",
+      ".KCCCIIIIIICCCK.","..KKCCCCCCCCKK..","....KKKKKKKK....","................",
+      "................","................","................","................"
+    ]
+  ],
+  kinoshii: [
+    [
+      "......GGGG......",".....GLLLLG.....","......GGGG......","....KKKKKKKK....",
+      "...KGGGGGGGGK...","..KGGWGGGGWGGK..","..KGGKGGGGKGGK..","..KGGGGGGGGGGK..",
+      "..KGGLLLLLLGGK..","...KGGLLLLGGK...","...KGGK..KGGK...","....KK....KK....",
+      "................","................","................","................"
+    ],
+    [
+      ".....GGGG.......","....GLLLLG......",".....GGGG.......","....KKKKKKKK....",
+      "...KGGGGGGGGK...","..KGGWGGGGWGGK..","..KGGKGGGGKGGK..","..KGGGGGGGGGGK..",
+      "..KGGLLLLLLGGK..","...KGGLLLLGGK...","..KGGK....KGGK..","...KK......KK...",
+      "................","................","................","................"
+    ]
+  ],
+  kaneshii: [
+    [
+      "......KKKK......",".....KYYYYK.....","...KKKKKKKKKK...","..KSSSSSSSSSSK..",
+      "..KSSRRSSRRSSK..","..KSSSSSSSSSSK..","..KSSDDDDDDSSK..","..KSSSSSSSSSSK..",
+      "...KKKKKKKKKK...","....KSSKKSSK....","....KKK..KKK....","................",
+      "................","................","................","................"
+    ],
+    [
+      "......KKKK......",".....KWWWWK.....","...KKKKKKKKKK...","..KSSSSSSSSSSK..",
+      "..KSSYYSSYYSSK..","..KSSSSSSSSSSK..","..KSSDDDDDDSSK..","..KSSSSSSSSSSK..",
+      "...KKKKKKKKKK...","...KSSK..KSSK...","...KKK....KKK...","................",
+      "................","................","................","................"
+    ]
+  ],
+  hatenashii: [
+    [
+      ".....KKKKKK.....","...KKPPPPPPKK...","..KPPPPPPPPPPK..",".KPPPYYPPYYPPPK.",
+      ".KPPPYYPPYYPPPK.",".KPPPPPPPPPPPPK.",".KPPPPWPPWPPPPK.","..KPPPPPPPPPPK..",
+      "...KPPPPPPPPK...","....KPPKKPPK....",".....KK..KK.....","................",
+      "................","................","................","................"
+    ],
+    [
+      "................",".....KKKKKK.....","...KKPPPPPPKK...","..KPPPPPPPPPPK..",
+      ".KPPPYYPPYYPPPK.",".KPPPYYPPYYPPPK.",".KPPPPPPPPPPPPK.",".KPPPPWPPWPPPPK.",
+      "..KPPPPPPPPPPK..","...KPPPKKPPPK...","....KK....KK....","................",
+      "................","................","................","................"
+    ]
+  ],
+  lovelyshii: [
+    [
+      "...KK......KK...","..KMMK....KMMK..",".KMMMMK..KMMMMK.",".KMMMMMKKMMMMMK.",
+      ".KMMWMMMMMMWMMK.",".KMMKMMMMMMKMMK.",".KMMHHHHHHHHMMK.","..KMMMMMMMMMMK..",
+      "...KMMMMMMMMK...","....KMMKKMMK....",".....KK..KK.....","................",
+      "................","................","................","................"
+    ],
+    [
+      "..KK........KK..",".KMMK......KMMK.","KMMMMK....KMMMMK","KMMMMMKKKKMMMMMK",
+      "KMMWMMMMMMMMWMMK","KMMKMMMMMMMMKMMK","KMMHHHHHHHHHHMMK",".KMMMMMMMMMMMMK.",
+      "..KMMMMMMMMMMK..","...KMMK..KMMK...","....KK....KK....","................",
+      "................","................","................","................"
+    ]
+  ],
+  blazeshii: [
+    [
+      "..KK........KK..",".KYYK.RRRR.KYYK.",".KYYKROOOORKYYK.","..KKKKKKKKKKKK..",
+      ".KRRRRRRRRRRRRK.","KRRWWRRRRRRWWRRK","KRRKKRRRRRRKKRRK","KRRRRRRRRRRRRRRK",
+      ".KRRYYYYYYYYRRK.",".KRRWWRRRRWWRRK.","..KKKKKKKKKKKK..",".KOOOKRRRRKOOOK.",
+      "KOOOK.RRRR.KOOOK",".KKK..KRRK..KKK.",".....KK..KK.....","................"
+    ],
+    [
+      ".KK..........KK.","KYYK..RRRR..KYYK","KYYK.ROOOOR.KYYK","..KKKKKKKKKKKK..",
+      ".KRRRRRRRRRRRRK.","KRRWWRRRRRRWWRRK","KRRKKRRRRRRKKRRK","KRRRRRRRRRRRRRRK",
+      ".KRRYYYYYYYYRRK.",".KRRWWRRRRWWRRK.","..KKKKKKKKKKKK..","..KOOOKRRKOOOK..",
+      ".KOOOK.RR.KOOOK.","..KKK..KK..KKK..","......KK.KK.....","................"
+    ]
+  ],
+  aquashii: [
+    [
+      "....KKKKKKKK....","..KKCCCCCCCCKK..",".KCCIIIIIIIIICK.","KCCWWRRRRRRWWCCK",
+      "KCCKKCCCCCCKKCCK","KCCCCCCCCCCCCCCK",".KCCIIIIIIIIICK.","..KKCCCCCCCCKK..",
+      ".KCCKKKKKKKKCCK.","KCCK.KCCCCK.KCCK","KKK..KCCCCK..KKK",".....KCCCCK.....",
+      "....KKCCCCKK....","...KIIIIIIIIK...","....KKKKKKKK....","................"
+    ],
+    [
+      "....KKKKKKKK....","..KKCCCCCCCCKK..",".KCCIIIIIIIIICK.","KCCWWRRRRRRWWCCK",
+      "KCCKKCCCCCCKKCCK","KCCCCCCCCCCCCCCK",".KCCIIIIIIIIICK.","..KKCCCCCCCCKK..",
+      "KCCKKKKKKKKKKCCK","KKK..KCCCCK..KKK",".....KCCCCK.....","....KCCCCCCK....",
+      "...KKCCCCCCKK...","..KIIIIIIIIIIK..","...KKKKKKKKKK...","................"
+    ]
+  ],
+  forestshii: [
+    [
+      "..GGGGGGGGGGGG..",".GLLLLGGGGLLLLG.","GLLLLLLGGLLLLLLG",".GGGGGGGGGGGGGG.",
+      "..KKKKKKKKKKKK..",".KNNNNNNNNNNNNK.",".KNNYYNNNNYYNNK.",".KNNYYNNNNYYNNK.",
+      ".KNNNNNNNNNNNNK.",".KNNNLLLLLLNNNK.","KNNNKNNNNNNKNNNK","KNNNKNNNNNNKNNNK",
+      ".KKK.KNNNNK.KKK.",".....KNNNNK.....","....KKKKKKKK....","................"
+    ],
+    [
+      ".GGGGGGGGGGGGGG.","GLLLLGGGGGGLLLLG","GLLLLLLGGLLLLLLG",".GGGGGGGGGGGGGG.",
+      "..KKKKKKKKKKKK..",".KNNNNNNNNNNNNK.",".KNNYYNNNNYYNNK.",".KNNYYNNNNYYNNK.",
+      ".KNNNNNNNNNNNNK.",".KNNNLLLLLLNNNK.",".KNNKNNNNNNKNNK.",".KNNKNNNNNNKNNK.",
+      "..KK.KNNNNK.KK..",".....KNNNNK.....","....KKKKKKKK....","................"
+    ]
+  ],
+  metalshii: [
+    [
+      "......KKKK......",".....KYYYYK.....","....KYYYYYYK....","...KKKKKKKKKK...",
+      "..KDDDDDDDDDDK..",".KDDCCCCCCCCDDK.",".KDDDDDDDDDDDDK.","..KKKKKKKKKKKK..",
+      "YKSSSSSSSSSSSSKY","YKSSYYYYYYYYSSKY","YKSSSSSSSSSSSSKY",".KKKKKKKKKKKKKK.",
+      "..KDDDK..KDDDK..","..KDDDK..KDDDK..","..KKKKK..KKKKK..","................"
+    ],
+    [
+      "......KKKK......",".....KYYYYK.....","....KYYYYYYK....","...KKKKKKKKKK...",
+      "..KDDDDDDDDDDK..",".KDDCCCCCCCCDDK.",".KDDDDDDDDDDDDK.","..KKKKKKKKKKKK..",
+      ".KSSSSSSSSSSSSK.","YKSSYYYYYYYYSSKY","YKSSSSSSSSSSSSKY",".KKKKKKKKKKKKKK.",
+      "..KDDDK..KDDDK..","..KDDDK..KDDDK..","..KKKKK..KKKKK..","................"
+    ]
+  ],
+  mysteryshii: [
+    [
+      ".......KK.......","......KPPK......",".....KPPPPK.....","....KPYYYYPK....",
+      "..KKKKKKKKKKKK..",".KPPPPPPPPPPPPK.","..KPPYYPPYYPPK..","..KPPYYPPYYPPK..",
+      "..KPPPPPPPPPPK..",".KPPPPWPPWPPPPK.","KPPPPPPPPPPPPPPK","KPPPKPPPPPPKPPPK",
+      ".KKK.KPPPPK.KKK.",".....KPPPPK.....","....KKKKKKKK....","................"
+    ],
+    [
+      ".......KK.......","......KPPK......",".....KPPPPK.....","....KPYYYYPK....",
+      "..KKKKKKKKKKKK..",".KPPPPPPPPPPPPK.","..KPPYYPPYYPPK..","..KPPYYPPYYPPK..",
+      "..KPPPPPPPPPPK..",".KPPPPWPPWPPPPK.",".KPPPPPPPPPPPPK.","KPPPKPPPPPPKPPPK",
+      "YKKK.KPPPPK.KKKY",".....KPPPPK.....","....KKKKKKKK....","................"
+    ]
+  ],
+  angelshii: [
+    [
+      ".....YYYYYY.....","....Y......Y....",".KK..KKKKKK..KK.","KWWKKHHHHHHKKWWK",
+      "KWWWKHHWWHHKWWWK",".KWWKHHKKHHKWWK.","..KKKHHHHHHKKK..","....KMMMMMMK....",
+      "...KMMMMMMMMK...","...KMMK..KMMK...","....KK....KK....","................",
+      "................","................","................","................"
+    ],
+    [
+      "....YYYYYYYY....","...Y........Y...","KK...KKKKKK...KK","KWWKKHHHHHHKKWWK",
+      "KWWWKHHWWHHKWWWK","KWWWKHHKKHHKWWWK",".KK.KHHHHHHK.KK.","....KMMMMMMK....",
+      "...KMMMMMMMMK...","..KMMK....KMMK..","...KK......KK...","................",
+      "................","................","................","................"
+    ]
+  ],
+  hikarishii: [
+    [
+      "....RR....RR....","...RYYR..RYYR...","..RYYYYRRYYYYR..",".RYYKKKKKKKKYYR.",
+      "RYYKYYYYYYYYKYYR","RYYKYYWKKWYYKYYR",".RYKYYYYYYYYKYR.","..RKYYOOOOYYKR..",
+      ".RYYKKKKKKKKYYR.","RYYYYKRRRRKYYYYR",".RYYYKRRRRKYYYR.","..RYY.KRRK.YYR..",
+      "...R..KYYK..R...",".....KK..KK.....","................","................"
+    ],
+    [
+      "...RR......RR...","..RYYR....RYYR..",".RYYYYR..RYYYYR.","RYYYKKKKKKKKYYYR",
+      "RYYKYYYYYYYYKYYR","RYYKYYWKKWYYKYYR",".RYKYYYYYYYYKYR.","..RKYYOOOOYYKR..",
+      "..RKYYYYYYYYKR..",".RYYYKRRRRKYYYR.","..RYYKRRRRKYYR..","...RY.KRRK.YR...",
+      "......KYYK......",".....KK..KK.....","................","................"
+    ]
+  ],
+  kaenryushii: [
+    [
+      ".YY.RRRRRRRR.YY.","KYYROOOOOOOORYYK","KYYKROYYYYORKYYK",".KKKKKKKKKKKKKK.",
+      "KRRRRRRRRRRRRRRK","KRWWRRRRRRRRWWRK","KRKKRRRRRRRRKKRK","KRRRRYYYYYYRRRRK",
+      ".KRRYYYYYYYYRRK.","KOOOKRRRRRRKOOOK","KOOOKRYYYYRKOOOK","KOOOKRRRRRRKOOOK",
+      ".KKK.KRRRRK.KKK.","....KKRRRRKK....","...KYYK..KYYK...","....KK....KK...."
+    ],
+    [
+      "YY..RRRRRRRR..YY","KYYROOOOOOOORYYK","KYYROYYYYYYORYYK",".KKKKKKKKKKKKKK.",
+      "KRRRRRRRRRRRRRRK","KRWWRRRRRRRRWWRK","KRKKRRRRRRRRKKRK","KRRRRYYYYYYRRRRK",
+      ".KRRYYYYYYYYRRK.",".KOOOKRRRRKOOOK.","KOOOKRYYYYRKOOOK","KOOOKRRRRRRKOOOK",
+      ".KKK.KRRRRK.KKK.","....KKRRRRKK....","..KYYK....KYYK..","...KK......KK..."
+    ]
+  ],
+  kaioushii: [
+    [
+      "...YYYY..YYYY...","..KYYYYKKYYYYK..",".KBBBBBBBBBBBBK.","KBBCCCCCCCCCCBBK",
+      "KBCWWRRRRRRWWCBK","KBCKKCCCCCCKKCBK","KBCCCCCCCCCCCCBK",".KBCCCCCCCCCCBK.",
+      "KIIKBBBBBBBBKIIK","KIIKBBBBBBBBKIIK",".KK.KBBBBBBK.KK.","....KCCCCCCK....",
+      "...KKCCCCCCKK...","..KIIIIIIIIIIK..",".KIIIIIIIIIIIIK.","..KKKKKKKKKKKK.."
+    ],
+    [
+      "..YYYY....YYYY..",".KYYYYKKKKYYYYK.",".KBBBBBBBBBBBBK.","KBBCCCCCCCCCCBBK",
+      "KBCWWRRRRRRWWCBK","KBCKKCCCCCCKKCBK","KBCCCCCCCCCCCCBK",".KBCCCCCCCCCCBK.",
+      ".KIIKBBBBBBKIIK.","KIIKBBBBBBBBKIIK",".KK.KBBBBBBK.KK.","....KCCCCCCK....",
+      "..KKCCCCCCCCKK..",".KIIIIIIIIIIIIK.","KIIIIIIIIIIIIIIK",".KKKKKKKKKKKKKK."
+    ]
+  ],
+  jukaioushii: [
+    [
+      ".GGGGGGGGGGGGGG.","GLLLLGGGGGGLLLLG","GLLYYLLGGLLYYLLG","GGGGGGGGGGGGGGGG",
+      ".KKKKKKKKKKKKKK.","KNNNNNNNNNNNNNNK","KNNWWNNNNNNWWNNK","KNNKKNNNNNNKKNNK",
+      "KNNNNLLLLLLNNNNK","KGGGKNNNNNNKGGGK","KGGGKNNNNNNKGGGK","KGGGKNNNNNNKGGGK",
+      ".KKK.KNNNNK.KKK.","....KNNNNNNK....","...KNNNNNNNNK...","...KKKKKKKKKK..."
+    ],
+    [
+      "GGGGGGGGGGGGGGGG","GLLLLGGGGGGLLLLG","GLLWWLLGGLLWWLLG","GGGGGGGGGGGGGGGG",
+      ".KKKKKKKKKKKKKK.","KNNNNNNNNNNNNNNK","KNNWWNNNNNNWWNNK","KNNKKNNNNNNKKNNK",
+      "KNNNNLLLLLLNNNNK",".KGGGKNNNNKGGGK.","KGGGKNNNNNNKGGGK","KGGGKNNNNNNKGGGK",
+      ".KKK.KNNNNK.KKK.","....KNNNNNNK....","..KNNNNNNNNNNK..","..KKKKKKKKKKKK.."
+    ]
+  ],
+  kuroganeshii: [
+    [
+      "....YY....YY....","...KYYK..KYYK...","..KYYYYKKYYYYK..",".KKKKKKKKKKKKKK.",
+      "KDDDDDDDDDDDDDDK","KDDCCCCCCCCCCDDK","KDDDDDDDDDDDDDDK",".KKKKKKKKKKKKKK.",
+      "YYKSSSSSSSSSSKYY","YYKSYYYYYYYYKSYY","YYKSSSSSSSSSSKYY",".KKKKKKKKKKKKKK.",
+      ".KDDDDK..KDDDDK.",".KDDDDK..KDDDDK.","KYYYYYK..KYYYYYK","KKKKKKK..KKKKKKK"
+    ],
+    [
+      "...YY......YY...","..KYYK....KYYK..",".KYYYYKKKKYYYYK.",".KKKKKKKKKKKKKK.",
+      "KDDDDDDDDDDDDDDK","KDDWWWWWWWWWWDDK","KDDDDDDDDDDDDDDK",".KKKKKKKKKKKKKK.",
+      ".YKSSSSSSSSSSKY.","YYKSYYYYYYYYKSYY","YYKSSSSSSSSSSKYY",".KKKKKKKKKKKKKK.",
+      ".KDDDDK..KDDDDK.",".KDDDDK..KDDDDK.","KYYYYYK..KYYYYYK","KKKKKKK..KKKKKKK"
+    ]
+  ],
+  akashicshii: [
+    [
+      ".....YYYYYY.....","....YPPPPPPY....","...KPPYYYYPPK...","..KKKKKKKKKKKK..",
+      ".KPPPPPPPPPPPPK.","KPPVVPPPPPPVVPPK","KPPYYPPPPPPYYPPK","KPPPPPPPPPPPPPPK",
+      ".KPPPPWPPWPPPPK.","YYKPPPPPPPPPPKYY","YYKPPPPPPPPPPKYY",".KK.KPPPPPPK.KK.",
+      "....KPPPPPPK....","...KKPPPPPPKK...","....KKKKKKKK....","................"
+    ],
+    [
+      "....YYYYYYYY....","...YPPPPPPPPY...","...KPPYYYYPPK...","..KKKKKKKKKKKK..",
+      ".KPPPPPPPPPPPPK.","KPPVVPPPPPPVVPPK","KPPYYPPPPPPYYPPK","KPPPPPPPPPPPPPPK",
+      ".KPPPPWPPWPPPPK.",".YKPPPPPPPPPPKY.","YYKPPPPPPPPPPKYY",".KK.KPPPPPPK.KK.",
+      "....KPPPPPPK....","..KKPPPPPPPPKK..","...KKKKKKKKKK...","................"
+    ]
+  ],
+  seraphishii: [
+    [
+      "....YYYYYYYY....","...Y........Y...","KK..KKKKKKKK..KK","KWWKHHHHHHHHKWWK",
+      "KWWKHHWKKWHHKWWK","KWWKHHHHHHHHKWWK","KWWKKMMMMMMKKWWK",".KK.KMMMMMMK.KK.",
+      "KK..KMMYYMMK..KK","KWWKKMMMMMMKKWWK",".KK.KMMKKMMK.KK.","....KMM..MMK....",
+      "....KK....KK....","................","................","................"
+    ],
+    [
+      "...YYYYYYYYYY...","..Y..........Y..","KK..KKKKKKKK..KK","KWWKHHHHHHHHKWWK",
+      "KWWKHHWKKWHHKWWK","KWWKHHHHHHHHKWWK","KWWKKMMMMMMKKWWK","KWWKKMMMMMMKKWWK",
+      ".KK.KMMYYMMK.KK.","KK..KMMMMMMK..KK","KWWKKMMKKMMKKWWK",".KK.KMM..MMK.KK.",
+      "....KK....KK....","................","................","................"
+    ]
+  ],
+  kouteishii: [
+    [
+      "..YY..YYYY..YY..",".KYYKKYYYYKKYYK.","KYYYYYYYYYYYYYYK","KYYKKKKKKKKKKYYK",
+      "KYKYYYYYYYYYYKYK","KYKYYWKKKKWYYKYK",".KKYYYYYYYYYYKK.","RRRRKYYYYYYKRRRR",
+      "RYYRKYYYYYYKRYYR","RRRRKYYYYYYKRRRR",".KK.KRRRRRRK.KK.","....KRRRRRRK....",
+      "...KYYK..KYYK...","..KYYYK..KYYYK..","..KKKKK..KKKKK..","................"
+    ],
+    [
+      ".YY...YYYY...YY.","KYYK.KYYYYK.KYYK","KYYYYYYYYYYYYYYK","KYYKKKKKKKKKKYYK",
+      "KYKYYYYYYYYYYKYK","KYKYYWKKKKWYYKYK",".KKYYYYYYYYYYKK.",".RRRKYYYYYYKRRR.",
+      "RYYRKYYYYYYKRYYR","RRRRKYYYYYYKRRRR",".KK.KRRRRRRK.KK.","....KRRRRRRK....",
+      "..KYYK....KYYK..",".KYYYK....KYYYK.",".KKKKK....KKKKK.","................"
+    ]
+  ],
+  // 23. 合体進化（火×木）：カジュウしぃ
+  kajuushii: [
+    [
+      "....RRRRGGGG....","...ROYYRGLLLG...","..KROYYRGLLLLK..",".KKKKKKKKKKKKKK.",
+      "KRRRRRRGGGGGGGGK","KRWWRRGGWGGGGGGK","KRKKRRGGKGGGGGGK","KRRRRRGGGGGGGGGK",
+      ".KOOOKNNNNNNNNK.","KOOOKNNNNLLLLNNK",".KKK.KNNNNNNNNK.","....KNNNK..KNNNK",
+      "...KYYYK....KKKK","....KKK.........","................","................"
+    ],
+    [
+      "...RRRR..GGGG...","..ROYYR..GLLLG..",".KROYYR..GLLLLK.",".KKKKKKKKKKKKKK.",
+      "KRRRRRRGGGGGGGGK","KRWWRRGGWGGGGGGK","KRKKRRGGKGGGGGGK","KRRRRRGGGGGGGGGK",
+      ".KOOOKNNNNNNNNK.",".KOOOKNNNLLLLNNK","..KKK.KNNNNNNNK.",".....KNNNK..KNNN",
+      "....KYYYK....KKK",".....KKK........","................","................"
+    ]
+  ],
+  // 24. 合体進化（水×金）：ヒョウガしぃ
+  hyougashii: [
+    [
+      "....II....II....","...KIIK..KIIK...","..KIIIIKKIIIIK..",".KKKKKKKKKKKKKK.",
+      "KSSSSSSSSSSSSSSK","KSIICCCCCCCCIISK","KSIIWCCCCCCWIISK","KSIIKCCCCCCKIISK",
+      ".KSSSSSSSSSSSSK.","IIKCCCCCCCCCCKII","IIKCIIIIIIIIICII",".KK.KCCCCCCCCK.K",
+      "....KSSSK..KSSSK","...KIIIIK..KIIII","...KKKKKK..KKKKK","................"
+    ],
+    [
+      "...II......II...","..KIIK....KIIK..",".KIIIIKKKKIIIIK.",".KKKKKKKKKKKKKK.",
+      "KSSSSSSSSSSSSSSK","KSIICCCCCCCCIISK","KSIIWCCCCCCWIISK","KSIIKCCCCCCKIISK",
+      ".KSSSSSSSSSSSSK.",".IKCCCCCCCCCCKI.","IIKCIIIIIIIIICII",".KK.KCCCCCCCCK.K",
+      "....KSSSK..KSSSK","..KIIIIK....KIII","..KKKKKK....KKKK","................"
+    ]
+  ],
+  // 25. 合体進化（ふしぎ×その他）：ニジガミしぃ
+  nijigamishii: [
+    [
+      "...RRYYGGCCPP...","..RYYGGCCPPYYR..",".KKKKKKKKKKKKKK.","KWWWWWWWWWWWWWWK",
+      "KWWRRWWPPWWCCWWK","KWWKKWWPPWWKKWWK","KWWWWYYYYYYWWWWK","RRKWWWWWWWWWWKPP",
+      "YYKWWMMMMMMWWKCC","GGKWWWWWWWWWWKGG",".KK.KYYYYYYK.KK.","....KCCCCCCK....",
+      "...KPPPPPPPPK...","....KKKKKKKK....","................","................"
+    ],
+    [
+      "..RRYYGGCCPPYY..",".RYYGGCCPPYYGGR.",".KKKKKKKKKKKKKK.","KWWWWWWWWWWWWWWK",
+      "KWWRRWWPPWWCCWWK","KWWKKWWPPWWKKWWK","KWWWWYYYYYYWWWWK","PPKWWWWWWWWWWKRR",
+      "CCKWWMMMMMMWWKYY","GGKWWWWWWWWWWKGG",".KK.KYYYYYYK.KK.","....KCCCCCCK....",
+      "..KPPPPPPPPPPK..","...KKKKKKKKKK...","................","................"
+    ]
+  ],
+  // 26. レイドギガチップ進化（金×機械）：ギガカネしぃ
+  gigakaneshii: [
+    [
+      "....YYYYYYYY....","...KYYYYYYYYK...","..KKKKKKKKKKKK..",".KSSSSSSSSSSSSK.",
+      "KSSRRRRRRRRRRSSK","KSSRWWRRRRWWRSSK","KSSRRRRRRRRRRSSK",".KSSSSSSSSSSSSK.",
+      "YYKDDDDDDDDDDKYY","YYKDCCCCCCCCDKYY","YYKDDDDDDDDDDKYY",".KKKKKKKKKKKKKK.",
+      ".KSSSK....KSSSK.",".KSSSK....KSSSK.","KYYYYYK..KYYYYYK","KKKKKKK..KKKKKKK"
+    ],
+    [
+      "...YYYYYYYYYY...","..KYYYYYYYYYYK..","..KKKKKKKKKKKK..",".KSSSSSSSSSSSSK.",
+      "KSSRRRRRRRRRRSSK","KSSRWWRRRRWWRSSK","KSSRRRRRRRRRRSSK",".KSSSSSSSSSSSSK.",
+      ".YKDDDDDDDDDDKY.","YYKDCCCCCCCCDKYY","YYKDDDDDDDDDDKYY",".KKKKKKKKKKKKKK.",
+      ".KSSSK....KSSSK.",".KSSSK....KSSSK.","KYYYYYK..KYYYYYK","KKKKKKK..KKKKKKK"
+    ]
+  ],
+  // 27. レイドギガチップ進化（究極調和）：オメガダマしぃ
+  omegadamashii: [
+    [
+      "..YY..RRRR..YY..",".KYYKKROOORKYYK.","KYYYYKROYYORKYYK","KYYKKKKKKKKKKYYK",
+      "KYKCCCCCCCCCCKYK","KYKCWWPPPPWWCKYK","KYKCKKPPPPKKCKYK","KYKCCCCCCCCCCKYK",
+      "RRRRKYYYYYYKRRRR","RYYRKGGGGGGKRYYR","RRRRKYYYYYYKRRRR",".KK.KDDDDDDK.KK.",
+      "....KDDDDDDK....","...KYYK..KYYK...","..KYYYK..KYYYK..","..KKKKK..KKKKK.."
+    ],
+    [
+      ".YY...RRRR...YY.","KYYK.KROOORK.KYY","KYYYYKROYYORKYYK","KYYKKKKKKKKKKYYK",
+      "KYKCCCCCCCCCCKYK","KYKCWWPPPPWWCKYK","KYKCKKPPPPKKCKYK","KYKCCCCCCCCCCKYK",
+      ".RRRKYYYYYYKRRR.","RYYRKGGGGGGKRYYR","RRRRKYYYYYYKRRRR",".KK.KDDDDDDK.KK.",
+      "....KDDDDDDK....","..KYYK....KYYK..",".KYYYK....KYYYK.",".KKKKK....KKKKK."
+    ]
+  ],
+  // レイドボス専用メカ：ロボダマ（図鑑外）
+  robodama: [
+    [
+      "......RRRR......",".....KRRRRK.....","...KKKKKKKKKK...","..KSSSSSSSSSSK..",
+      ".KSSDDDDDDDDSSK.","KSSDYYYYYYYYDSSK","KSSDYRRRRRRYDSSK","KSSDYYYYYYYYDSSK",
+      ".KSSDDDDDDDDSSK.","KKKKKKKKKKKKKKKK","KSSKSSSSSSSSKSSK","KSSKSSSSSSSSKSSK",
+      ".KK.KDDDKDDDK.KK","....KDDDKDDDK...","...KKKKK.KKKKK..","................"
+    ],
+    [
+      "......YYYY......",".....KRRRRK.....","...KKKKKKKKKK...","..KSSSSSSSSSSK..",
+      ".KSSDDDDDDDDSSK.","KSSDYYYYYYYYDSSK","KSSDYWWWWWWYDSSK","KSSDYYYYYYYYDSSK",
+      ".KSSDDDDDDDDSSK.","KKKKKKKKKKKKKKKK",".SSKSSSSSSSSKSS.","KSSKSSSSSSSSKSSK",
+      ".KK.KDDDKDDDK.KK","....KDDDKDDDK...","...KKKKK.KKKKK..","................"
+    ]
+  ]
+};
+
+/**
+ * ============================================================================
+ * 3. 全27種モンスター図鑑＆パラメーター定義（ATK/DEF/SPD）
+ * ============================================================================
+ */
+const CREATURES = {
+  egg: {
+    id: 'egg', name: 'モジダマ', stage: 'タマゴ', attr: 'none', attrLabel: 'むぞくせい', nextExp: 90,
+    atk: 10, def: 10, spd: 10,
+    desc: '言葉のタマシイがやどったふしぎなタマゴ。漢字ごはんやなでなでで生まれるよ！',
+    hint: 'さいしょのすがた',
+    speeches: ['「モジモジ… 中からことばの音が聞こえるよ！」', '「コトッ… 漢字ごはんを食べてみたいな〜」', '「ポカポカ… なでてくれると嬉しいな♪」']
+  },
+  pikoshii: {
+    id: 'pikoshii', name: 'ピコしぃ', stage: '幼年期', attr: 'none', attrLabel: 'データ型', nextExp: 180,
+    atk: 18, def: 16, spd: 20,
+    desc: '生まれたばかりの元気な電脳ペット。食べる漢字のぞくせいや、なでなで回数で進化先が変わる！',
+    hint: 'モジダマから誕生',
+    speeches: ['「ピコッ！ 漢字って甘くておいしいね！」', '「どんなぞくせいの漢字を食べようかな？」', '「ピコピコ♪ いっぱいなでてくれてありがとう！」']
+  },
+  hinoshii: {
+    id: 'hinoshii', name: 'ヒノしぃ', stage: '成長期', attr: 'fire', attrLabel: '🔥 火・光', nextExp: 320,
+    atk: 34, def: 22, spd: 30,
+    desc: 'あたまの炎がチャームポイントの攻撃型。太陽や炎の漢字を食べて元気に燃えている！',
+    hint: '「火・光」の漢字を多く食べると進化',
+    speeches: ['「メラメラ！ 今日も元気いっぱいだぜ！」', '「もっと熱い漢字をガツンと食べさせてくれ！」', '「へへっ、なでられると頭の炎がハートになるんだ！」']
+  },
+  mizushii: {
+    id: 'mizushii', name: 'ミズしぃ', stage: '成長期', attr: 'water', attrLabel: '💧 水・氷', nextExp: 320,
+    atk: 24, def: 34, spd: 28,
+    desc: 'ぷるぷるの体でダメージを受け流す防御型。冷静でやさしい性格のモジダマしぃ。',
+    hint: '「水・氷」の漢字を多く食べると進化',
+    speeches: ['「ぷるぷる〜♪ お水みたいに心がすんでるよ」', '「あわてず正確に入力すればバッチリだね！」', '「ひんやり気持ちいい？ もっと仲良くなろうね」']
+  },
+  kinoshii: {
+    id: 'kinoshii', name: 'キノしぃ', stage: '成長期', attr: 'wood', attrLabel: '🌿 木・自然', nextExp: 320,
+    atk: 26, def: 26, spd: 36,
+    desc: 'あたまの若葉で風をとらえるスピード型。森や生き物の漢字がだいすき！',
+    hint: '「木・自然」の漢字を多く食べると進化',
+    speeches: ['「そよそよ〜、漢字の知識が芽吹いてるよ〜」', '「自然の漢字を食べると葉っぱがツヤツヤになるんだ」', '「ふぁ〜、なでなでされると日向ぼっこ気分〜」']
+  },
+  kaneshii: {
+    id: 'kaneshii', name: 'カネしぃ', stage: '成長期', attr: 'metal', attrLabel: '⚔️ 金・力', nextExp: 320,
+    atk: 30, def: 35, spd: 20,
+    desc: 'ピカピカの金属ボディを持つ重装甲型。毎日コツコツ漢字を鍛えるのが趣味。',
+    hint: '「金・力」の漢字を多く食べると進化',
+    speeches: ['「キラーン！ 鉄のように硬い意志で特訓だ！」', '「コツコツ漢字を覚えるキミは最高だぞ！」', '「ガシャン！ ボディを磨いてくれて感謝する！」']
+  },
+  hatenashii: {
+    id: 'hatenashii', name: 'ハテナしぃ', stage: '成長期', attr: 'mystery', attrLabel: '🔮 ふしぎ', nextExp: 320,
+    atk: 32, def: 24, spd: 32,
+    desc: '宇宙や心のエネルギーを吸収するトリッキー型。予想外のワザを覚えるかも？',
+    hint: '「ふしぎ」の漢字を多く食べると進化',
+    speeches: ['「フフフ… ふしぎな言葉がボクの力になる…」', '「世の中にはまだ知らない漢字がいっぱいだねぇ」', '「おや？ キミの指先から優しい電波を感じるよ」']
+  },
+  lovelyshii: {
+    id: 'lovelyshii', name: 'ラブリーしぃ', stage: '成長期（特別）', attr: 'love', attrLabel: '💖 ハート', nextExp: 320,
+    atk: 28, def: 28, spd: 34,
+    desc: 'たくさんなでてもらった愛情から生まれた特別なモジダマしぃ！いつもニコニコ。',
+    hint: '特別進化：なでなで回数15回以上で進化！',
+    speeches: ['「わぁい！ キミのなでなでが世界一だいすき！」', '「ハートのパワーでどんな漢字も楽しく覚えちゃお♪」', '「えへへ、ずっとずっと一緒にいようね！」']
+  },
+  blazeshii: {
+    id: 'blazeshii', name: 'ブレイズしぃ', stage: '成熟期', attr: 'fire', attrLabel: '🔥 火・光', nextExp: 520,
+    atk: 54, def: 36, spd: 46,
+    desc: '灼熱のつばさを持つ炎の戦士。漢字のパワーを熱い炎に変えて戦う！',
+    hint: 'ヒノしぃから進化',
+    speeches: ['「ゴオオオ！ 俺の炎は漢字の知識とともに燃え上がる！」', '「たいせんで火のワザを見せてやろうぜ！」', '「相棒、いつも信じてくれてありがとうな！」']
+  },
+  aquashii: {
+    id: 'aquashii', name: 'アクアしぃ', stage: '成熟期', attr: 'water', attrLabel: '💧 水・氷', nextExp: 520,
+    atk: 40, def: 54, spd: 44,
+    desc: '大海原を泳ぐ美しい水竜の戦士。どんな難読漢字も冷静に見抜く知性を持つ。',
+    hint: 'ミズしぃから進化',
+    speeches: ['「波のようにしなやかに、すべての漢字を読み解こう」', '「キミのタイピング、とても洗練されてきたね」', '「静かな海のように、いつでもキミを支えるよ」']
+  },
+  forestshii: {
+    id: 'forestshii', name: 'フォレストしぃ', stage: '成熟期', attr: 'wood', attrLabel: '🌿 木・自然', nextExp: 520,
+    atk: 44, def: 44, spd: 54,
+    desc: '深い森の記憶を宿す大樹の守護者。おぼえた漢字の数は森の葉っぱのように多い！',
+    hint: 'キノしぃから進化',
+    speeches: ['「おお… 知識の根が大地深くまで広がっておるぞ」', '「一つひとつの漢字に大切な意味があるのじゃ」', '「ホッホッホ、なでられると若い芽が顔を出すわい」']
+  },
+  metalshii: {
+    id: 'metalshii', name: 'メタルしぃ', stage: '成熟期', attr: 'metal', attrLabel: '⚔️ 金・力', nextExp: 520,
+    atk: 48, def: 58, spd: 34,
+    desc: '黄金の角と鋼鉄のヨロイをまとう騎士。一撃必殺の漢字ソードをふるう！',
+    hint: 'カネしぃから進化',
+    speeches: ['「わが剣は、キミが学んだ漢字の結晶なり！」', '「どんな強敵が来ようとも、一歩も退かぬぞ！」', '「騎士として、キミとの絆を何より誇りに思う」']
+  },
+  mysteryshii: {
+    id: 'mysteryshii', name: 'ミステリーしぃ', stage: '成熟期', attr: 'mystery', attrLabel: '🔮 ふしぎ', nextExp: 520,
+    atk: 52, def: 40, spd: 50,
+    desc: '言葉と記号をあやつる魔導士。ふしぎな漢字の力を魔力に変えて放つ！',
+    hint: 'ハテナしぃから進化',
+    speeches: ['「ちちんぷいぷい… 漢字の魔力が満ちてくるぞ！」', '「難しい読み方ほど、魔法の威力が高まるのだ」', '「ほほう、私をなでるとはなかなか勇気があるな」']
+  },
+  angelshii: {
+    id: 'angelshii', name: 'エンゼルしぃ', stage: '成熟期（特別）', attr: 'love', attrLabel: '👼 天使の光', nextExp: 520,
+    atk: 46, def: 48, spd: 52,
+    desc: 'あふれる愛情とやさしさで翼を授かった天使のモジダマしぃ。',
+    hint: 'ラブリーしぃから進化（またはハート30回以上）',
+    speeches: ['「キミの優しい心が、ボクに純白の翼をくれたよ！」', '「みんなが楽しく漢字を好きになれますように♪」', '「天使の祝福をキミに！ 今日もいい日になるよ！」']
+  },
+  hikarishii: {
+    id: 'hikarishii', name: 'ヒカリしぃ', stage: '成熟期（隠し）', attr: 'fire', attrLabel: '☀️ 太陽の光', nextExp: 520,
+    atk: 56, def: 44, spd: 54,
+    desc: 'ふりがな無しの「達人モード」に挑戦し続けた勇者だけが辿り着く伝説の太陽鳥！',
+    hint: '隠し進化：達人モードに3回以上挑戦して進化！',
+    speeches: ['「まばゆき太陽の光よ！ 達人の証がここに輝く！」', '「ふりがな無しで立ち向かうキミの勇気に感動したぞ！」', '「さあ、さらなる高み・完全体へ一緒に羽ばたこう！」']
+  },
+  kaenryushii: {
+    id: 'kaenryushii', name: 'カエンリュウしぃ', stage: '完全体', attr: 'fire', attrLabel: '🔥 究極炎竜', nextExp: 9999,
+    atk: 82, def: 58, spd: 70,
+    desc: '炎の頂点に立つ究極のドラゴン。そのブレスはあらゆる漢字の壁を焼き尽くす！',
+    hint: 'ブレイズしぃから完全体へ進化',
+    speeches: ['「グオオオッ！ 究極の炎竜ここに降臨！！」', '「キミと俺の漢字パワーに敵う者などいない！」', '「相棒よ、世界一の漢字マスターを目指そうぜ！」']
+  },
+  kaioushii: {
+    id: 'kaioushii', name: 'カイオウしぃ', stage: '完全体', attr: 'water', attrLabel: '💧 究極海王', nextExp: 9999,
+    atk: 64, def: 82, spd: 66,
+    desc: '七つの海を統べる黄金の冠を持つ海王竜。無限の知恵と優しさを兼ね備える。',
+    hint: 'アクアしぃから完全体へ進化',
+    speeches: ['「大海原のすべてが、キミの学びを祝福している！」', '「どんな荒波も、今のキミなら軽々と乗り越えられるよ」', '「海王の名にかけて、キミを永遠に守り抜こう」']
+  },
+  jukaioushii: {
+    id: 'jukaioushii', name: 'ジュカイオウしぃ', stage: '完全体', attr: 'wood', attrLabel: '🌿 究極樹王', nextExp: 9999,
+    atk: 68, def: 70, spd: 80,
+    desc: '世界樹の力を宿した大自然の王。おぼえた漢字が黄金の果実となって実る！',
+    hint: 'フォレストしぃから完全体へ進化',
+    speeches: ['「見よ、キミが育てた知識が黄金の実をつけたぞ！」', '「自然の息吹とともに、言葉の力を未来へ繋ぐのじゃ」', '「ありがとう、わが友よ。ここまで育ててくれて感謝する」']
+  },
+  kuroganeshii: {
+    id: 'kuroganeshii', name: 'クロガネしぃ', stage: '完全体', attr: 'metal', attrLabel: '⚔️ 究極鋼騎', nextExp: 9999,
+    atk: 74, def: 86, spd: 56,
+    desc: '伝説の黒鋼と黄金の鎧をまとう無敵の聖騎士。その一振りは光速を超える！',
+    hint: 'メタルしぃから完全体へ進化',
+    speeches: ['「わが剣は、キミが学んだ漢字の結晶なり！」', '「努力を積み重ねたキミこそ、真の勇者である！」', '「さあ、じゅもん対戦で全国のライバルに挑もう！」']
+  },
+  akashicshii: {
+    id: 'akashicshii', name: 'アカシックしぃ', stage: '完全体', attr: 'mystery', attrLabel: '🔮 究極叡智', nextExp: 9999,
+    atk: 78, def: 64, spd: 76,
+    desc: '宇宙すべての記録（アカシック）を読み解く究極の賢者。未知なる漢字など存在しない！',
+    hint: 'ミステリーしぃから完全体へ進化',
+    speeches: ['「宇宙のすべての文字と真理が、今ここに繋がった…」', '「キミの脳内にも無限の図書館が完成しつつあるね」', '「フフフ、次はどんな言葉の謎を解き明かそうか？」']
+  },
+  seraphishii: {
+    id: 'seraphishii', name: 'セラフィしぃ', stage: '完全体（特別）', attr: 'love', attrLabel: '👼 究極熾天使', nextExp: 9999,
+    atk: 72, def: 74, spd: 78,
+    desc: '6枚の光の翼を持つ最高位の天使モジダマしぃ。愛と努力の奇跡が生んだ姿。',
+    hint: 'エンゼルしぃから完全体へ進化',
+    speeches: ['「6枚の翼は、キミがくれた優しさと努力の証だよ！」', '「言葉の力で、世界中の人と心を通わせようね♪」', '「ずっと一番そばで応援しているよ、だいすき！」']
+  },
+  kouteishii: {
+    id: 'kouteishii', name: 'コウテイしぃ', stage: '完全体（隠し）', attr: 'fire', attrLabel: '👑 伝説皇帝', nextExp: 9999,
+    atk: 86, def: 72, spd: 78,
+    desc: '太陽の冠と紅蓮のマントをまとうモジダマ界の皇帝。真の漢字マスターのパートナー！',
+    hint: 'ヒカリしぃから完全体へ進化',
+    speeches: ['「余はモジダマ界の皇帝！ キミこそ真の漢字マスターだ！」', '「ふりがな無しの試練を乗り越えたその力、見事なり！」', '「さあ、全漢字コンプリートの伝説を共に創ろうぞ！」']
+  },
+  // 合体進化＆レイド限定進化（5種）
+  kajuushii: {
+    id: 'kajuushii', name: 'カジュウしぃ', stage: '合体進化', attr: 'fire', attrLabel: '🔥🌿 炎樹合体', nextExp: 9999,
+    atk: 84, def: 68, spd: 76,
+    desc: '火と木のモジダマしぃが漢字の偏と旁のように合体した精霊戦士！',
+    hint: 'じゅもん合体：火属性または木属性の友だちと合体！',
+    speeches: ['「炎と大樹の力がひとつに！ 漢字の合体パワーだ！」', '「友だちとの絆が生んだ奇跡の姿さ！」']
+  },
+  hyougashii: {
+    id: 'hyougashii', name: 'ヒョウガしぃ', stage: '合体進化', attr: 'water', attrLabel: '💧⚔️ 氷鋼合体', nextExp: 9999,
+    atk: 76, def: 84, spd: 68,
+    desc: '水と金のモジダマしぃが合体して生まれた絶対零度の氷鋼騎士！',
+    hint: 'じゅもん合体：水属性または金属性の友だちと合体！',
+    speeches: ['「凍てつく氷の刃は、どんな難問も切り裂く！」', '「2人の漢字知識が合わされば無敵だ！」']
+  },
+  nijigamishii: {
+    id: 'nijigamishii', name: 'ニジガミしぃ', stage: '合体進化', attr: 'mystery', attrLabel: '🌈 虹色神話', nextExp: 9999,
+    atk: 85, def: 80, spd: 85,
+    desc: 'あらゆる属性の漢字と友情が重なり合って誕生した七色の神話モジダマしぃ！',
+    hint: 'じゅもん合体：異なる属性の友だちのじゅもんと合体！',
+    speeches: ['「七色の光がことばの世界を照らし出すよ！」', '「友だちと一緒に学んだ証、ずっと輝いているね♪」']
+  },
+  gigakaneshii: {
+    id: 'gigakaneshii', name: 'ギガカネしぃ', stage: 'レイド進化', attr: 'metal', attrLabel: '💠 超合金型', nextExp: 9999,
+    atk: 82, def: 92, spd: 66,
+    desc: '協力リレーレイドの報酬「💠ギガチップ」の力で超進化した黄金の重装戦士！',
+    hint: '協力リレーレイド勝利報酬「ギガチップ」所持でテスト進化/進化！',
+    speeches: ['「ギガチップ起動！ ロボダマにも負けない超合金ボディだ！」', '「みんなで力を合わせたレイドの記憶が力になる！」']
+  },
+  omegadamashii: {
+    id: 'omegadamashii', name: 'オメガダマしぃ', stage: '究極レイド進化', attr: 'mystery', attrLabel: '💠👑 全属性王', nextExp: 9999,
+    atk: 92, def: 88, spd: 90,
+    desc: 'ギガチップを2個以上集めた真のチームワークの証から生まれる究極のモジダマしぃ！',
+    hint: '協力リレーレイドを2回以上クリアしてギガチップ2個獲得で進化！',
+    speeches: ['「すべての漢字と友情を統べるオメガの力、ここに極まれり！」', '「キミとならどんな試練も乗り越えられる！」']
+  }
+};
+
+/**
+ * ============================================================================
+ * 4. 小学1〜6年生 送り仮名つき学習漢字データベース（計210問）
+ * ============================================================================
+ */
+const KANJI_BANK = [
+  // 1年生（35問）
+  { display: '火', kanjiPart: '火', reading: 'ひ', grade: 1, attr: 'fire' },
+  { display: '赤', kanjiPart: '赤', reading: 'あか', grade: 1, attr: 'fire' },
+  { display: '朝日', kanjiPart: '朝日', reading: 'あさひ', grade: 1, attr: 'fire' },
+  { display: '夕日', kanjiPart: '夕日', reading: 'ゆうひ', grade: 1, attr: 'fire' },
+  { display: '花火', kanjiPart: '花火', reading: 'はなび', grade: 1, attr: 'fire' },
+  { display: '早い', kanjiPart: '早', reading: 'はやい', grade: 1, attr: 'fire' },
+  { display: '水', kanjiPart: '水', reading: 'みず', grade: 1, attr: 'water' },
+  { display: '雨', kanjiPart: '雨', reading: 'あめ', grade: 1, attr: 'water' },
+  { display: '川', kanjiPart: '川', reading: 'かわ', grade: 1, attr: 'water' },
+  { display: '青', kanjiPart: '青', reading: 'あお', grade: 1, attr: 'water' },
+  { display: '青い', kanjiPart: '青', reading: 'あおい', grade: 1, attr: 'water' },
+  { display: '水玉', kanjiPart: '水玉', reading: 'みずたま', grade: 1, attr: 'water' },
+  { display: '木', kanjiPart: '木', reading: 'き', grade: 1, attr: 'wood' },
+  { display: '森', kanjiPart: '森', reading: 'もり', grade: 1, attr: 'wood' },
+  { display: '林', kanjiPart: '林', reading: 'はやし', grade: 1, attr: 'wood' },
+  { display: '花', kanjiPart: '花', reading: 'はな', grade: 1, attr: 'wood' },
+  { display: '草', kanjiPart: '草', reading: 'くさ', grade: 1, attr: 'wood' },
+  { display: '犬', kanjiPart: '犬', reading: 'いぬ', grade: 1, attr: 'wood' },
+  { display: '虫', kanjiPart: '虫', reading: 'むし', grade: 1, attr: 'wood' },
+  { display: '竹', kanjiPart: '竹', reading: 'たけ', grade: 1, attr: 'wood' },
+  { display: '石', kanjiPart: '石', reading: 'いし', grade: 1, attr: 'metal' },
+  { display: '力', kanjiPart: '力', reading: 'ちから', grade: 1, attr: 'metal' },
+  { display: '山', kanjiPart: '山', reading: 'やま', grade: 1, attr: 'metal' },
+  { display: '大きい', kanjiPart: '大', reading: 'おおきい', grade: 1, attr: 'metal' },
+  { display: '小さい', kanjiPart: '小', reading: 'ちいさい', grade: 1, attr: 'metal' },
+  { display: '金', kanjiPart: '金', reading: 'きん', grade: 1, attr: 'metal' },
+  { display: '玉', kanjiPart: '玉', reading: 'たま', grade: 1, attr: 'metal' },
+  { display: '空', kanjiPart: '空', reading: 'そら', grade: 1, attr: 'mystery' },
+  { display: '月', kanjiPart: '月', reading: 'つき', grade: 1, attr: 'mystery' },
+  { display: '音', kanjiPart: '音', reading: 'おと', grade: 1, attr: 'mystery' },
+  { display: '学ぶ', kanjiPart: '学', reading: 'まなぶ', grade: 1, attr: 'mystery' },
+  { display: '見る', kanjiPart: '見', reading: 'みる', grade: 1, attr: 'mystery' },
+  { display: '正しい', kanjiPart: '正', reading: 'ただしい', grade: 1, attr: 'mystery' },
+  { display: '白い', kanjiPart: '白', reading: 'しろい', grade: 1, attr: 'mystery' },
+  { display: '入る', kanjiPart: '入', reading: 'はいる', grade: 1, attr: 'mystery' },
+
+  // 2年生（35問）
+  { display: '光る', kanjiPart: '光', reading: 'ひかる', grade: 2, attr: 'fire' },
+  { display: '明るい', kanjiPart: '明', reading: 'あかるい', grade: 2, attr: 'fire' },
+  { display: '星空', kanjiPart: '星空', reading: 'ほしぞら', grade: 2, attr: 'fire' },
+  { display: '晴れ', kanjiPart: '晴', reading: 'はれ', grade: 2, attr: 'fire' },
+  { display: '夏', kanjiPart: '夏', reading: 'なつ', grade: 2, attr: 'fire' },
+  { display: '電気', kanjiPart: '電気', reading: 'でんき', grade: 2, attr: 'fire' },
+  { display: '朝', kanjiPart: '朝', reading: 'あさ', grade: 2, attr: 'fire' },
+  { display: '海', kanjiPart: '海', reading: 'うみ', grade: 2, attr: 'water' },
+  { display: '雪', kanjiPart: '雪', reading: 'ゆき', grade: 2, attr: 'water' },
+  { display: '雲', kanjiPart: '雲', reading: 'くも', grade: 2, attr: 'water' },
+  { display: '魚', kanjiPart: '魚', reading: 'さかな', grade: 2, attr: 'water' },
+  { display: '池', kanjiPart: '池', reading: 'いけ', grade: 2, attr: 'water' },
+  { display: '冬', kanjiPart: '冬', reading: 'ふゆ', grade: 2, attr: 'water' },
+  { display: '船', kanjiPart: '船', reading: 'ふね', grade: 2, attr: 'water' },
+  { display: '鳥', kanjiPart: '鳥', reading: 'とり', grade: 2, attr: 'wood' },
+  { display: '馬', kanjiPart: '馬', reading: 'うま', grade: 2, attr: 'wood' },
+  { display: '食べる', kanjiPart: '食', reading: 'たべる', grade: 2, attr: 'wood' },
+  { display: '走る', kanjiPart: '走', reading: 'はしる', grade: 2, attr: 'wood' },
+  { display: '春', kanjiPart: '春', reading: 'はる', grade: 2, attr: 'wood' },
+  { display: '米', kanjiPart: '米', reading: 'こめ', grade: 2, attr: 'wood' },
+  { display: '毛', kanjiPart: '毛', reading: 'け', grade: 2, attr: 'wood' },
+  { display: '強い', kanjiPart: '強', reading: 'つよい', grade: 2, attr: 'metal' },
+  { display: '高い', kanjiPart: '高', reading: 'たかい', grade: 2, attr: 'metal' },
+  { display: '刀', kanjiPart: '刀', reading: 'かたな', grade: 2, attr: 'metal' },
+  { display: '岩', kanjiPart: '岩', reading: 'いわ', grade: 2, attr: 'metal' },
+  { display: '弓', kanjiPart: '弓', reading: 'ゆみ', grade: 2, attr: 'metal' },
+  { display: '作る', kanjiPart: '作', reading: 'つくる', grade: 2, attr: 'metal' },
+  { display: '切る', kanjiPart: '切', reading: 'きる', grade: 2, attr: 'metal' },
+  { display: '心', kanjiPart: '心', reading: 'こころ', grade: 2, attr: 'mystery' },
+  { display: '風', kanjiPart: '風', reading: 'かぜ', grade: 2, attr: 'mystery' },
+  { display: '考える', kanjiPart: '考', reading: 'かんがえる', grade: 2, attr: 'mystery' },
+  { display: '歌う', kanjiPart: '歌', reading: 'うたう', grade: 2, attr: 'mystery' },
+  { display: '声', kanjiPart: '声', reading: 'こえ', grade: 2, attr: 'mystery' },
+  { display: '絵', kanjiPart: '絵', reading: 'え', grade: 2, attr: 'mystery' },
+  { display: '聞く', kanjiPart: '聞', reading: 'きく', grade: 2, attr: 'mystery' },
+
+  // 3年生（35問）
+  { display: '太陽', kanjiPart: '太陽', reading: 'たいよう', grade: 3, attr: 'fire' },
+  { display: '暑い', kanjiPart: '暑', reading: 'あつい', grade: 3, attr: 'fire' },
+  { display: '温かい', kanjiPart: '温', reading: 'あたたかい', grade: 3, attr: 'fire' },
+  { display: '光線', kanjiPart: '光線', reading: 'こうせん', grade: 3, attr: 'fire' },
+  { display: '炭', kanjiPart: '炭', reading: 'すみ', grade: 3, attr: 'fire' },
+  { display: '発車', kanjiPart: '発車', reading: 'はっしゃ', grade: 3, attr: 'fire' },
+  { display: '泳ぐ', kanjiPart: '泳', reading: 'およぐ', grade: 3, attr: 'water' },
+  { display: '氷', kanjiPart: '氷', reading: 'こおり', grade: 3, attr: 'water' },
+  { display: '波', kanjiPart: '波', reading: 'なみ', grade: 3, attr: 'water' },
+  { display: '湖', kanjiPart: '湖', reading: 'みずうみ', grade: 3, attr: 'water' },
+  { display: '港', kanjiPart: '港', reading: 'みなと', grade: 3, attr: 'water' },
+  { display: '消える', kanjiPart: '消', reading: 'きえる', grade: 3, attr: 'water' },
+  { display: '深さ', kanjiPart: '深', reading: 'ふかさ', grade: 3, attr: 'water' },
+  { display: '集める', kanjiPart: '集', reading: 'あつめる', grade: 3, attr: 'wood' },
+  { display: '育てる', kanjiPart: '育', reading: 'そだてる', grade: 3, attr: 'wood' },
+  { display: '緑', kanjiPart: '緑', reading: 'みどり', grade: 3, attr: 'wood' },
+  { display: '葉', kanjiPart: '葉', reading: 'は', grade: 3, attr: 'wood' },
+  { display: '植える', kanjiPart: '植', reading: 'うえる', grade: 3, attr: 'wood' },
+  { display: '羊', kanjiPart: '羊', reading: 'ひつじ', grade: 3, attr: 'wood' },
+  { display: '実る', kanjiPart: '実', reading: 'みのる', grade: 3, attr: 'wood' },
+  { display: '鉄道', kanjiPart: '鉄道', reading: 'てつどう', grade: 3, attr: 'metal' },
+  { display: '重い', kanjiPart: '重', reading: 'おもい', grade: 3, attr: 'metal' },
+  { display: '勝つ', kanjiPart: '勝', reading: 'かつ', grade: 3, attr: 'metal' },
+  { display: '銀', kanjiPart: '銀', reading: 'ぎん', grade: 3, attr: 'metal' },
+  { display: '投げる', kanjiPart: '投', reading: 'なげる', grade: 3, attr: 'metal' },
+  { display: '打つ', kanjiPart: '打', reading: 'うつ', grade: 3, attr: 'metal' },
+  { display: '柱', kanjiPart: '柱', reading: 'はしら', grade: 3, attr: 'metal' },
+  { display: '新しい', kanjiPart: '新', reading: 'あたらしい', grade: 3, attr: 'mystery' },
+  { display: '調べる', kanjiPart: '調', reading: 'しらべる', grade: 3, attr: 'mystery' },
+  { display: '神様', kanjiPart: '神様', reading: 'かみさま', grade: 3, attr: 'mystery' },
+  { display: '世界', kanjiPart: '世界', reading: 'せかい', grade: 3, attr: 'mystery' },
+  { display: '動く', kanjiPart: '動', reading: 'うごく', grade: 3, attr: 'mystery' },
+  { display: '詩', kanjiPart: '詩', reading: 'し', grade: 3, attr: 'mystery' },
+  { display: '昔', kanjiPart: '昔', reading: 'むかし', grade: 3, attr: 'mystery' },
+  { display: '速い', kanjiPart: '速', reading: 'はやい', grade: 3, attr: 'mystery' },
+
+  // 4年生（35問）
+  { display: '照らす', kanjiPart: '照', reading: 'てらす', grade: 4, attr: 'fire' },
+  { display: '熱い', kanjiPart: '熱', reading: 'あつい', grade: 4, attr: 'fire' },
+  { display: '灯り', kanjiPart: '灯', reading: 'あかり', grade: 4, attr: 'fire' },
+  { display: '焼く', kanjiPart: '焼', reading: 'やく', grade: 4, attr: 'fire' },
+  { display: '輝く', kanjiPart: '輝', reading: 'かがやく', grade: 4, attr: 'fire' },
+  { display: '栄える', kanjiPart: '栄', reading: 'さかえる', grade: 4, attr: 'fire' },
+  { display: '冷たい', kanjiPart: '冷', reading: 'つめたい', grade: 4, attr: 'water' },
+  { display: '清い', kanjiPart: '清', reading: 'きよい', grade: 4, attr: 'water' },
+  { display: '浅い', kanjiPart: '浅', reading: 'あさい', grade: 4, attr: 'water' },
+  { display: '満ちる', kanjiPart: '満', reading: 'みちる', grade: 4, attr: 'water' },
+  { display: '漁師', kanjiPart: '漁師', reading: 'りょうし', grade: 4, attr: 'water' },
+  { display: '塩', kanjiPart: '塩', reading: 'しお', grade: 4, attr: 'water' },
+  { display: '治す', kanjiPart: '治', reading: 'なおす', grade: 4, attr: 'water' },
+  { display: '芽生える', kanjiPart: '芽生', reading: 'めばえる', grade: 4, attr: 'wood' },
+  { display: '牧場', kanjiPart: '牧場', reading: 'ぼくじょう', grade: 4, attr: 'wood' },
+  { display: '果物', kanjiPart: '果物', reading: 'くだもの', grade: 4, attr: 'wood' },
+  { display: '松', kanjiPart: '松', reading: 'まつ', grade: 4, attr: 'wood' },
+  { display: '菜の花', kanjiPart: '菜', reading: 'なのはな', grade: 4, attr: 'wood' },
+  { display: '養う', kanjiPart: '養', reading: 'やしなう', grade: 4, attr: 'wood' },
+  { display: '季節', kanjiPart: '季節', reading: 'きせつ', grade: 4, attr: 'wood' },
+  { display: '働く', kanjiPart: '働', reading: 'はたらく', grade: 4, attr: 'metal' },
+  { display: '勇気', kanjiPart: '勇気', reading: 'ゆうき', grade: 4, attr: 'metal' },
+  { display: '戦う', kanjiPart: '戦', reading: 'たたかう', grade: 4, attr: 'metal' },
+  { display: '固い', kanjiPart: '固', reading: 'かたい', grade: 4, attr: 'metal' },
+  { display: '鏡', kanjiPart: '鏡', reading: 'かがみ', grade: 4, attr: 'metal' },
+  { display: '機械', kanjiPart: '機械', reading: 'きかい', grade: 4, attr: 'metal' },
+  { display: '競う', kanjiPart: '競', reading: 'きそう', grade: 4, attr: 'metal' },
+  { display: '飛ぶ', kanjiPart: '飛', reading: 'とぶ', grade: 4, attr: 'mystery' },
+  { display: '静か', kanjiPart: '静', reading: 'しずか', grade: 4, attr: 'mystery' },
+  { display: '希望', kanjiPart: '希望', reading: 'きぼう', grade: 4, attr: 'mystery' },
+  { display: '愛する', kanjiPart: '愛', reading: 'あいする', grade: 4, attr: 'mystery' },
+  { display: '信じる', kanjiPart: '信', reading: 'しんじる', grade: 4, attr: 'mystery' },
+  { display: '覚える', kanjiPart: '覚', reading: 'おぼえる', grade: 4, attr: 'mystery' },
+  { display: '願う', kanjiPart: '願', reading: 'ねがう', grade: 4, attr: 'mystery' },
+  { display: '未来', kanjiPart: '未来', reading: 'みらい', grade: 4, attr: 'mystery' },
+
+  // 5年生（35問）
+  { display: '燃える', kanjiPart: '燃', reading: 'もえる', grade: 5, attr: 'fire' },
+  { display: '炎', kanjiPart: '炎', reading: 'ほのお', grade: 5, attr: 'fire' },
+  { display: '快晴', kanjiPart: '快晴', reading: 'かいせい', grade: 5, attr: 'fire' },
+  { display: '燃焼', kanjiPart: '燃焼', reading: 'ねんしょう', grade: 5, attr: 'fire' },
+  { display: '暴れる', kanjiPart: '暴', reading: 'あばれる', grade: 5, attr: 'fire' },
+  { display: '導く', kanjiPart: '導', reading: 'みちびく', grade: 5, attr: 'fire' },
+  { display: '流れる', kanjiPart: '流', reading: 'ながれる', grade: 5, attr: 'water' },
+  { display: '潔い', kanjiPart: '潔', reading: 'いさぎよい', grade: 5, attr: 'water' },
+  { display: '液体', kanjiPart: '液体', reading: 'えきたい', grade: 5, attr: 'water' },
+  { display: '河', kanjiPart: '河', reading: 'かわ', grade: 5, attr: 'water' },
+  { display: '測る', kanjiPart: '測', reading: 'はかる', grade: 5, attr: 'water' },
+  { display: '混ぜる', kanjiPart: '混', reading: 'まぜる', grade: 5, attr: 'water' },
+  { display: '減る', kanjiPart: '減', reading: 'へる', grade: 5, attr: 'water' },
+  { display: '森林', kanjiPart: '森林', reading: 'しんりん', grade: 5, attr: 'wood' },
+  { display: '桜', kanjiPart: '桜', reading: 'さくら', grade: 5, attr: 'wood' },
+  { display: '枝', kanjiPart: '枝', reading: 'えだ', grade: 5, attr: 'wood' },
+  { display: '耕す', kanjiPart: '耕', reading: 'たがやす', grade: 5, attr: 'wood' },
+  { display: '豊か', kanjiPart: '豊', reading: 'ゆたか', grade: 5, attr: 'wood' },
+  { display: '肥える', kanjiPart: '肥', reading: 'こえる', grade: 5, attr: 'wood' },
+  { display: '綿', kanjiPart: '綿', reading: 'わた', grade: 5, attr: 'wood' },
+  { display: '守る', kanjiPart: '守', reading: 'まもる', grade: 5, attr: 'metal' },
+  { display: '鋼鉄', kanjiPart: '鋼鉄', reading: 'こうてつ', grade: 5, attr: 'metal' },
+  { display: '武士', kanjiPart: '武士', reading: 'ぶし', grade: 5, attr: 'metal' },
+  { display: '鉱石', kanjiPart: '鉱石', reading: 'こうせき', grade: 5, attr: 'metal' },
+  { display: '破る', kanjiPart: '破', reading: 'やぶる', grade: 5, attr: 'metal' },
+  { display: '防衛', kanjiPart: '防衛', reading: 'ぼうえい', grade: 5, attr: 'metal' },
+  { display: '技', kanjiPart: '技', reading: 'わざ', grade: 5, attr: 'metal' },
+  { display: '夢見る', kanjiPart: '夢見', reading: 'ゆめみる', grade: 5, attr: 'mystery' },
+  { display: '知識', kanjiPart: '知識', reading: 'ちしき', grade: 5, attr: 'mystery' },
+  { display: '無限', kanjiPart: '無限', reading: 'むげん', grade: 5, attr: 'mystery' },
+  { display: '記憶', kanjiPart: '記憶', reading: 'きおく', grade: 5, attr: 'mystery' },
+  { display: '創造', kanjiPart: '創造', reading: 'そうぞう', grade: 5, attr: 'mystery' },
+  { display: '解く', kanjiPart: '解', reading: 'とく', grade: 5, attr: 'mystery' },
+  { display: '迷う', kanjiPart: '迷', reading: 'まよう', grade: 5, attr: 'mystery' },
+  { display: '精霊', kanjiPart: '精霊', reading: 'せいれい', grade: 5, attr: 'mystery' },
+
+  // 6年生（35問）
+  { display: '暖かい', kanjiPart: '暖', reading: 'あたたかい', grade: 6, attr: 'fire' },
+  { display: '紅', kanjiPart: '紅', reading: 'くれない', grade: 6, attr: 'fire' },
+  { display: '蒸す', kanjiPart: '蒸', reading: 'むす', grade: 6, attr: 'fire' },
+  { display: '干す', kanjiPart: '干', reading: 'ほす', grade: 6, attr: 'fire' },
+  { display: '暖炉', kanjiPart: '暖炉', reading: 'だんろ', grade: 6, attr: 'fire' },
+  { display: '映る', kanjiPart: '映', reading: 'うつる', grade: 6, attr: 'fire' },
+  { display: '泉', kanjiPart: '泉', reading: 'いずみ', grade: 6, attr: 'water' },
+  { display: '潮風', kanjiPart: '潮風', reading: 'しおかぜ', grade: 6, attr: 'water' },
+  { display: '源', kanjiPart: '源', reading: 'みなもと', grade: 6, attr: 'water' },
+  { display: '洗う', kanjiPart: '洗', reading: 'あらう', grade: 6, attr: 'water' },
+  { display: '澄む', kanjiPart: '澄', reading: 'すむ', grade: 6, attr: 'water' },
+  { display: '沿う', kanjiPart: '沿', reading: 'そう', grade: 6, attr: 'water' },
+  { display: '砂漠', kanjiPart: '砂漠', reading: 'さばく', grade: 6, attr: 'water' },
+  { display: '樹木', kanjiPart: '樹木', reading: 'じゅもく', grade: 6, attr: 'wood' },
+  { display: '穀物', kanjiPart: '穀物', reading: 'こくもつ', grade: 6, attr: 'wood' },
+  { display: '垂れる', kanjiPart: '垂', reading: 'たれる', grade: 6, attr: 'wood' },
+  { display: '茂る', kanjiPart: '茂', reading: 'しげる', grade: 6, attr: 'wood' },
+  { display: '紅白', kanjiPart: '紅白', reading: 'こうはく', grade: 6, attr: 'wood' },
+  { display: '蚕', kanjiPart: '蚕', reading: 'かいこ', grade: 6, attr: 'wood' },
+  { display: '純粋', kanjiPart: '純粋', reading: 'じゅんすい', grade: 6, attr: 'wood' },
+  { display: '剣', kanjiPart: '剣', reading: 'つるぎ', grade: 6, attr: 'metal' },
+  { display: '激しい', kanjiPart: '激', reading: 'はげしい', grade: 6, attr: 'metal' },
+  { display: '宝物', kanjiPart: '宝物', reading: 'たからもの', grade: 6, attr: 'metal' },
+  { display: '厳か', kanjiPart: '厳', reading: 'おごそか', grade: 6, attr: 'metal' },
+  { display: '鋼', kanjiPart: '鋼', reading: 'はがね', grade: 6, attr: 'metal' },
+  { display: '奮う', kanjiPart: '奮', reading: 'ふるう', grade: 6, attr: 'metal' },
+  { display: '城', kanjiPart: '城', reading: 'しろ', grade: 6, attr: 'metal' },
+  { display: '宇宙', kanjiPart: '宇宙', reading: 'うちゅう', grade: 6, attr: 'mystery' },
+  { display: '創る', kanjiPart: '創', reading: 'つくる', grade: 6, attr: 'mystery' },
+  { display: '尊い', kanjiPart: '尊', reading: 'とうとい', grade: 6, attr: 'mystery' },
+  { display: '聖なる', kanjiPart: '聖', reading: 'せいなる', grade: 6, attr: 'mystery' },
+  { display: '秘密', kanjiPart: '秘密', reading: 'ひみつ', grade: 6, attr: 'mystery' },
+  { display: '魔法', kanjiPart: '魔法', reading: 'まほう', grade: 6, attr: 'mystery' },
+  { display: '探究', kanjiPart: '探究', reading: 'たんきゅう', grade: 6, attr: 'mystery' },
+  { display: '皇帝', kanjiPart: '皇帝', reading: 'こうてい', grade: 6, attr: 'mystery' }
+];
+
+const ATTR_META = {
+  fire: { label: '🔥 火・光', badgeClass: 'bg-rose-100 text-rose-800 border-rose-300', fx: '🔥💥' },
+  water: { label: '💧 水・氷', badgeClass: 'bg-sky-100 text-sky-800 border-sky-300', fx: '🌊❄️' },
+  wood: { label: '🌿 木・自然', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300', fx: '🍃🌪️' },
+  metal: { label: '⚔️ 金・力', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300', fx: '⚔️⚡' },
+  mystery: { label: '🔮 ふしぎ', badgeClass: 'bg-purple-100 text-purple-800 border-purple-300', fx: '🔮✨' },
+  love: { label: '💖 ハート', badgeClass: 'bg-pink-100 text-pink-800 border-pink-300', fx: '💖🌟' },
+  none: { label: '🥚 むぞくせい', badgeClass: 'bg-slate-100 text-slate-800 border-slate-300', fx: '💫✨' }
+};
+
+// 属性相性倍率（火＞木＞水＞火、金⇔ふしぎ）
+function getElementMultiplier(atkAttr, defAttr) {
+  if (atkAttr === 'fire' && defAttr === 'wood') return 1.4;
+  if (atkAttr === 'wood' && defAttr === 'water') return 1.4;
+  if (atkAttr === 'water' && defAttr === 'fire') return 1.4;
+  if (atkAttr === 'metal' && defAttr === 'mystery') return 1.35;
+  if (atkAttr === 'mystery' && defAttr === 'metal') return 1.35;
+  if (atkAttr === 'wood' && defAttr === 'fire') return 0.75;
+  if (atkAttr === 'water' && defAttr === 'wood') return 0.75;
+  if (atkAttr === 'fire' && defAttr === 'water') return 0.75;
+  return 1.0;
+}
+
+/**
+ * ============================================================================
+ * 5. セーブデータ管理
+ * ============================================================================
+ */
+const SAVE_KEY = 'mojidamashii_save_v4';
+
+const initialSaveData = {
+  creatureId: 'egg',
+  level: 1,
+  exp: 0,
+  love: 0,
+  gigaChips: 0, // レイド報酬アイテム
+  stats: { fire: 0, water: 0, wood: 0, metal: 0, mystery: 0 },
+  eatenKanji: [],
+  discoveredIds: ['egg'],
+  totalKeystrokes: 0,
+  totalMistakes: 0,
+  masterChallengeCount: 0,
+  difficulty: 'beginner',
+  inputMode: 'pc'
+};
+
+let save = loadSave();
+
+function loadSave() {
+  try {
+    const str = localStorage.getItem(SAVE_KEY);
+    if (str) return { ...initialSaveData, ...JSON.parse(str) };
+  } catch (e) {}
+  const fresh = JSON.parse(JSON.stringify(initialSaveData));
+  if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    fresh.inputMode = 'flick';
+  }
+  return fresh;
+}
+
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  } catch (e) {}
+}
+
+/**
+ * ============================================================================
+ * 6. ピクセルアート描画エンジン
+ * ============================================================================
+ */
+let spriteFrame = 0;
+let modalSpriteId = null;
+
+function renderPixelSprite(canvasId, spriteName, frame = 0, silhouette = false) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const rows = SPRITES[spriteName]?.[frame % 2] || SPRITES.egg[0];
+  const pxSize = canvas.width / 16;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let y = 0; y < 16; y++) {
+    const row = rows[y] || '';
+    for (let x = 0; x < 16; x++) {
+      const code = row[x];
+      const hex = PALETTE[code];
+      if (hex) {
+        ctx.fillStyle = silhouette ? '#334155' : hex;
+        ctx.fillRect(x * pxSize, y * pxSize, pxSize, pxSize);
+      }
+    }
+  }
+}
+
+setInterval(() => {
+  spriteFrame = (spriteFrame + 1) % 2;
+  renderPixelSprite('home-canvas', save.creatureId, spriteFrame);
+  renderPixelSprite('play-canvas', save.creatureId, spriteFrame);
+  if (modalSpriteId) {
+    renderPixelSprite('modal-sprite-canvas', modalSpriteId, spriteFrame);
+  }
+  if (arenaState.active) {
+    renderPixelSprite('arena-left-canvas', arenaState.leftSprite, spriteFrame);
+    renderPixelSprite('arena-right-canvas', arenaState.rightSprite, spriteFrame);
+  }
+}, 420);
+
+/**
+ * ============================================================================
+ * 7. ナビゲーション＆共有入力ドック制御
+ * ============================================================================
+ */
+function mountInputDockTo(targetWrapperId) {
+  const dock = document.getElementById('reusable-input-dock');
+  const pcArea = document.getElementById('input-area-pc');
+  const flickArea = document.getElementById('input-area-flick');
+  const target = document.getElementById(targetWrapperId);
+
+  if (target) {
+    target.appendChild(pcArea);
+    target.appendChild(flickArea);
+  } else {
+    dock.appendChild(pcArea);
+    dock.appendChild(flickArea);
+  }
+  updateInputModeButtons();
+}
+
+function switchTab(tabName) {
+  if (feedState.active && tabName !== 'play') feedState.active = false;
+  if (arenaState.active && tabName !== 'battle') stopArenaTimer();
+  if (shareBattleState.active && tabName !== 'battle') shareBattleState.active = false;
+
+  const screens = ['home', 'feed', 'play', 'result', 'evolution', 'battle', 'dex'];
+  screens.forEach(s => document.getElementById(`screen-${s}`).classList.add('hidden'));
+  document.getElementById(`screen-${tabName}`).classList.remove('hidden');
+
+  const navMap = { home: 'nav-home', feed: 'nav-feed', battle: 'nav-battle', dex: 'nav-dex' };
+  Object.entries(navMap).forEach(([key, btnId]) => {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    const isActive = key === tabName || ((tabName === 'play' || tabName === 'result') && key === 'feed');
+    btn.classList.toggle('bg-amber-300', isActive);
+    btn.classList.toggle('bg-white', !isActive);
+  });
+
+  if (tabName === 'home') refreshHomeScreen();
+  if (tabName === 'feed') setDifficulty(save.difficulty);
+  if (tabName === 'battle') openBattleMenu();
+  if (tabName === 'dex') refreshDexScreen();
+}
+
+function refreshHomeScreen() {
+  const c = CREATURES[save.creatureId] || CREATURES.egg;
+  document.getElementById('home-stage-badge').textContent = c.stage;
+  document.getElementById('home-attr-badge').textContent = c.attrLabel;
+  document.getElementById('home-name').textContent = c.name;
+  document.getElementById('home-level').textContent = save.level;
+  document.getElementById('home-eaten-count').textContent = save.eatenKanji.length;
+  document.getElementById('home-love-count').textContent = save.love;
+
+  const gigaBadge = document.getElementById('home-giga-badge');
+  if (save.gigaChips > 0) {
+    gigaBadge.classList.remove('hidden');
+    document.getElementById('home-giga-count').textContent = save.gigaChips;
+  } else {
+    gigaBadge.classList.add('hidden');
+  }
+
+  // レベル補正込みステータス表示
+  const lvBonus = (save.level - 1) * 2;
+  document.getElementById('home-stat-atk').textContent = c.atk + lvBonus;
+  document.getElementById('home-stat-def').textContent = c.def + lvBonus;
+  document.getElementById('home-stat-spd').textContent = c.spd + lvBonus;
+
+  const isMax = c.nextExp >= 9999;
+  document.getElementById('home-exp-text').textContent = isMax ? 'MAX' : `${save.exp} / ${c.nextExp} EXP`;
+  const pct = isMax ? 100 : Math.min(100, Math.round((save.exp / c.nextExp) * 100));
+  document.getElementById('home-exp-bar').style.width = `${pct}%`;
+
+  document.getElementById('stat-fire').textContent = save.stats.fire;
+  document.getElementById('stat-water').textContent = save.stats.water;
+  document.getElementById('stat-wood').textContent = save.stats.wood;
+  document.getElementById('stat-metal').textContent = save.stats.metal;
+  document.getElementById('stat-mystery').textContent = save.stats.mystery;
+
+  const sortedAttr = Object.entries(save.stats).sort((a, b) => b[1] - a[1]);
+  if (save.gigaChips > 0 && c.nextExp < 9999) {
+    document.getElementById('home-dominant-label').textContent = '💠 ギガチップ特別進化スタンバイ！';
+  } else if (save.love >= 15 && save.creatureId === 'pikoshii') {
+    document.getElementById('home-dominant-label').textContent = '💖 ハート特別進化スタンバイ！';
+  } else if (sortedAttr[0][1] > 0) {
+    document.getElementById('home-dominant-label').textContent = `${ATTR_META[sortedAttr[0][0]].label} が優勢！`;
+  } else {
+    document.getElementById('home-dominant-label').textContent = 'バランスよく成長中';
+  }
+
+  const speechList = c.speeches || ['「きょうも漢字ごはん食べよう！」'];
+  document.getElementById('home-speech').textContent = speechList[0];
+
+  updateInputModeButtons();
+  renderPixelSprite('home-canvas', save.creatureId, spriteFrame);
+}
+
+function petCreature() {
+  SFX.pet();
+  save.love++;
+  persistSave();
+  document.getElementById('home-love-count').textContent = save.love;
+
+  const c = CREATURES[save.creatureId] || CREATURES.egg;
+  const lines = c.speeches || ['「なでてくれてありがとう！」'];
+  const speech = document.getElementById('home-speech');
+
+  if (save.love === 15) {
+    speech.textContent = '「わぁっ！ ハートが15回たまった！特別な進化の予感がする…！」';
+  } else if (save.love === 30) {
+    speech.textContent = '「すごい！ ハートが30回に！天使の光があふれてくる…！」';
+  } else {
+    speech.textContent = lines[Math.floor(Math.random() * lines.length)];
+  }
+
+  speech.classList.remove('animate-pop');
+  void speech.offsetWidth;
+  speech.classList.add('animate-pop');
+
+  const fx = document.getElementById('pet-fx-layer');
+  const heart = document.createElement('div');
+  heart.textContent = save.love >= 15 ? ['💖', '✨', '🌟'][Math.floor(Math.random() * 3)] : ['❤️', '🎵'][Math.floor(Math.random() * 2)];
+  heart.style.position = 'absolute';
+  heart.style.left = `${30 + Math.random() * 40}%`;
+  heart.style.top = '28%';
+  heart.style.fontSize = '20px';
+  heart.style.transition = 'all 0.6s ease-out';
+  fx.appendChild(heart);
+  requestAnimationFrame(() => {
+    heart.style.transform = 'translateY(-38px) scale(1.3)';
+    heart.style.opacity = '0';
+  });
+  setTimeout(() => heart.remove(), 620);
+}
+
+function toggleInputMode() {
+  SFX.tap();
+  save.inputMode = save.inputMode === 'pc' ? 'flick' : 'pc';
+  persistSave();
+  updateInputModeButtons();
+  if (feedState.active) updatePlayTypingDisplay();
+  if (arenaState.active) updateArenaTypingDisplay();
+}
+
+function updateInputModeButtons() {
+  const isPC = save.inputMode === 'pc';
+  document.getElementById('btn-toggle-input').textContent = isPC ? '⌨️ PCローマ字' : '📱 スマホフリック';
+
+  const areaPC = document.getElementById('input-area-pc');
+  const areaFlick = document.getElementById('input-area-flick');
+  if (isPC) {
+    areaPC.classList.remove('hidden');
+    areaFlick.classList.add('hidden');
+  } else {
+    areaPC.classList.add('hidden');
+    areaFlick.classList.remove('hidden');
+  }
+}
+
+/**
+ * ============================================================================
+ * 8. ローマ字柔軟変換パーサー
+ * ============================================================================
+ */
+const ROMAJI_TABLE = {
+  'あ': ['a'], 'い': ['i', 'yi'], 'う': ['u', 'wu'], 'え': ['e'], 'お': ['o'],
+  'か': ['ka', 'ca'], 'き': ['ki'], 'く': ['ku', 'cu', 'qu'], 'け': ['ke'], 'こ': ['ko', 'co'],
+  'さ': ['sa'], 'し': ['si', 'shi', 'ci'], 'す': ['su'], 'せ': ['se', 'ce'], 'そ': ['so'],
+  'た': ['ta'], 'ち': ['ti', 'chi'], 'つ': ['tu', 'tsu'], 'て': ['te'], 'と': ['to'],
+  'な': ['na'], 'に': ['ni'], 'ぬ': ['nu'], 'ね': ['ne'], 'の': ['no'],
+  'は': ['ha'], 'ひ': ['hi'], 'ふ': ['hu', 'fu'], 'へ': ['he'], 'ほ': ['ho'],
+  'ま': ['ma'], 'み': ['mi'], 'む': ['mu'], 'め': ['me'], 'も': ['mo'],
+  'や': ['ya'], 'ゆ': ['yu'], 'よ': ['yo'],
+  'ら': ['ra'], 'り': ['ri'], 'る': ['ru'], 'れ': ['re'], 'ろ': ['ro'],
+  'わ': ['wa'], 'を': ['wo'], 'ん': ['nn', 'n', "n'"],
+  'が': ['ga'], 'ぎ': ['gi'], 'ぐ': ['gu'], 'げ': ['ge'], 'ご': ['go'],
+  'ざ': ['za'], 'じ': ['zi', 'ji'], 'ず': ['zu'], 'ぜ': ['ze'], 'ぞ': ['zo'],
+  'だ': ['da'], 'ぢ': ['di'], 'づ': ['du'], 'で': ['de'], 'ど': ['do'],
+  'ば': ['ba'], 'び': ['bi'], 'ぶ': ['bu'], 'べ': ['be'], 'ぼ': ['bo'],
+  'ぱ': ['pa'], 'ぴ': ['pi'], 'ぷ': ['pu'], 'ぺ': ['pe'], 'ぽ': ['po'],
+  'きゃ': ['kya'], 'きゅ': ['kyu'], 'きょ': ['kyo'],
+  'しゃ': ['sya', 'sha'], 'しゅ': ['syu', 'shu'], 'しょ': ['syo', 'sho'],
+  'ちゃ': ['tya', 'cha', 'cya'], 'ちゅ': ['tyu', 'chu', 'cyu'], 'ちょ': ['tyo', 'cho', 'cyo'],
+  'にゃ': ['nya'], 'にゅ': ['nyu'], 'にょ': ['nyo'],
+  'ひゃ': ['hya'], 'ひゅ': ['hyu'], 'ひょ': ['hyo'],
+  'みゃ': ['mya'], 'みゅ': ['myu'], 'みょ': ['myo'],
+  'りゃ': ['rya'], 'りゅ': ['ryu'], 'りょ': ['ryo'],
+  'ぎゃ': ['gya'], 'ぎゅ': ['gyu'], 'ぎょ': ['gyo'],
+  'じゃ': ['zya', 'ja', 'jya'], 'じゅ': ['zyu', 'ju', 'jyu'], 'じょ': ['zyo', 'jo', 'jyo'],
+  'びゃ': ['bya'], 'びゅ': ['byu'], 'びょ': ['byo'],
+  'ぴゃ': ['pya'], 'ぴゅ': ['pyu'], 'ぴょ': ['pyo'],
+  'ー': ['-']
+};
+
+function parseHiraganaTokens(reading) {
+  const result = [];
+  let i = 0;
+  while (i < reading.length) {
+    const pair = reading.slice(i, i + 2);
+    if (ROMAJI_TABLE[pair]) {
+      result.push({ hira: pair, romas: [...ROMAJI_TABLE[pair]] });
+      i += 2;
+      continue;
+    }
+    const ch = reading[i];
+    if (ch === 'っ' && i + 1 < reading.length) {
+      const nextPair = reading.slice(i + 1, i + 3);
+      const nextRomas = ROMAJI_TABLE[nextPair] || ROMAJI_TABLE[reading[i + 1]] || ['t'];
+      const cons = [...new Set(nextRomas.map(r => r[0]).filter(c => !'aiueon'.includes(c)))];
+      result.push({ hira: 'っ', romas: [...(cons.length ? cons : ['t']), 'ltu', 'xtu'] });
+      i++;
+      continue;
+    }
+    if (ch === 'ん') {
+      const next = reading[i + 1] || '';
+      const strictNN = !next || 'あいうえおなにぬねのやゆよん'.includes(next);
+      result.push({ hira: 'ん', romas: strictNN ? ['nn', "n'"] : ['n', 'nn'] });
+      i++;
+      continue;
+    }
+    result.push({ hira: ch, romas: ROMAJI_TABLE[ch] || [ch] });
+    i++;
+  }
+  return result;
+}
+
+/**
+ * ============================================================================
+ * 9. 「ごはん」選択＆特訓セッション
+ * ============================================================================
+ */
+function setDifficulty(diff) {
+  save.difficulty = diff;
+  persistSave();
+  const b1 = document.getElementById('diff-beginner');
+  const b2 = document.getElementById('diff-master');
+  if (diff === 'beginner') {
+    b1.className = 'border-2 border-slate-900 rounded-lg py-1.5 px-2 text-xs font-extrabold bg-amber-300 text-slate-900 shadow-sm';
+    b2.className = 'border-2 border-slate-900 rounded-lg py-1.5 px-2 text-xs font-extrabold bg-slate-100 text-slate-600';
+  } else {
+    b1.className = 'border-2 border-slate-900 rounded-lg py-1.5 px-2 text-xs font-extrabold bg-slate-100 text-slate-600';
+    b2.className = 'border-2 border-slate-900 rounded-lg py-1.5 px-2 text-xs font-extrabold bg-rose-500 text-white shadow-sm';
+  }
+}
+
+function switchFoodCategory(cat) {
+  SFX.tap();
+  const tabEl = document.getElementById('food-tab-element');
+  const tabGr = document.getElementById('food-tab-grade');
+  const listEl = document.getElementById('food-list-element');
+  const listGr = document.getElementById('food-list-grade');
+
+  if (cat === 'element') {
+    tabEl.className = 'border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-sky-400 text-slate-900';
+    tabGr.className = 'border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-white text-slate-600';
+    listEl.classList.remove('hidden');
+    listGr.classList.add('hidden');
+  } else {
+    tabEl.className = 'border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-white text-slate-600';
+    tabGr.className = 'border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-sky-400 text-slate-900';
+    listEl.classList.add('hidden');
+    listGr.classList.remove('hidden');
+  }
+}
+
+const QUESTIONS_PER_SESSION = 6;
+let feedState = {
+  active: false,
+  questions: [],
+  qIndex: 0,
+  tokens: [],
+  tokenIdx: 0,
+  romaBuffer: '',
+  flickBuffer: '',
+  combo: 0,
+  correctCount: 0,
+  eatenWords: [],
+  sessionStrokes: 0,
+  sessionMistakes: 0,
+  sessionExp: 0
+};
+
+function startFeedingSession(filterType, value) {
+  SFX.tap();
+  let pool = filterType === 'element'
+    ? KANJI_BANK.filter(w => w.attr === value)
+    : KANJI_BANK.filter(w => w.grade === value);
+  const badge = filterType === 'element' ? ATTR_META[value].label : `${value}年生`;
+
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  const selected = [];
+  while (selected.length < QUESTIONS_PER_SESSION) selected.push(...shuffled);
+
+  feedState = {
+    active: true,
+    questions: selected.slice(0, QUESTIONS_PER_SESSION),
+    qIndex: 0,
+    tokens: [],
+    tokenIdx: 0,
+    romaBuffer: '',
+    flickBuffer: '',
+    combo: 0,
+    correctCount: 0,
+    eatenWords: [],
+    sessionStrokes: 0,
+    sessionMistakes: 0,
+    sessionExp: 0
+  };
+
+  document.getElementById('play-category-badge').textContent = badge;
+  document.getElementById('play-combo-badge').classList.add('hidden');
+  document.getElementById('play-cheer').textContent = 'よみがなを うちこもう！';
+
+  mountInputDockTo('shared-input-wrapper');
+  switchTab('play');
+  loadCurrentFeedQuestion();
+
+  if (save.inputMode === 'pc') {
+    setTimeout(() => document.getElementById('hidden-romaji-input').focus(), 80);
+  }
+}
+
+function renderColoredWordHtml(wordObj, okuriSizeClass = 'text-2xl sm:text-3xl') {
+  const kPart = wordObj.kanjiPart;
+  const okuri = wordObj.display.slice(kPart.length);
+  if (okuri) {
+    return `<span>${kPart}</span><span class="text-sky-600 ${okuriSizeClass}">${okuri}</span>`;
+  }
+  return `<span>${wordObj.display}</span>`;
+}
+
+function loadCurrentFeedQuestion() {
+  const q = feedState.questions[feedState.qIndex];
+  feedState.tokens = parseHiraganaTokens(q.reading);
+  feedState.tokenIdx = 0;
+  feedState.romaBuffer = '';
+  feedState.flickBuffer = '';
+
+  document.getElementById('play-q-num').textContent = feedState.qIndex + 1;
+  const meta = ATTR_META[q.attr];
+  const attrEl = document.getElementById('play-word-attr');
+  attrEl.textContent = meta.label;
+  attrEl.className = `border px-2 py-0.5 rounded-full ${meta.badgeClass}`;
+  document.getElementById('play-word-grade').textContent = `${q.grade}年生`;
+
+  document.getElementById('play-furigana').textContent = save.difficulty === 'beginner' ? q.reading : '？？？';
+  document.getElementById('play-word-display').innerHTML = renderColoredWordHtml(q);
+
+  const card = document.getElementById('word-card');
+  card.classList.remove('animate-pop');
+  void card.offsetWidth;
+  card.classList.add('animate-pop');
+
+  updatePlayTypingDisplay();
+}
+
+function updatePlayTypingDisplay() {
+  const q = feedState.questions[feedState.qIndex];
+  if (!q) return;
+
+  const hiraEl = document.getElementById('play-typed-hira');
+  const romaEl = document.getElementById('play-romaji-guide');
+
+  if (save.inputMode === 'pc') {
+    const doneHira = feedState.tokens.slice(0, feedState.tokenIdx).map(t => t.hira).join('');
+    const leftHira = feedState.tokens.slice(feedState.tokenIdx).map(t => t.hira).join('');
+    const maskedLeft = save.difficulty === 'beginner' ? leftHira : '●'.repeat(leftHira.length);
+    hiraEl.innerHTML = `<span class="text-emerald-600">${doneHira}</span><span class="text-slate-300">${maskedLeft}</span>`;
+
+    const curTok = feedState.tokens[feedState.tokenIdx];
+    let curTyped = '';
+    let curLeft = '';
+    if (curTok) {
+      const cand = curTok.romas.find(r => r.startsWith(feedState.romaBuffer)) || curTok.romas[0];
+      curTyped = feedState.romaBuffer;
+      curLeft = cand.slice(feedState.romaBuffer.length);
+    }
+    const restRoma = feedState.tokens.slice(feedState.tokenIdx + 1).map(t => t.romas[0]).join('');
+    romaEl.innerHTML = save.difficulty === 'beginner'
+      ? `<span class="text-amber-600 font-bold">${curTyped}</span><span>${curLeft + restRoma}</span>`
+      : `<span class="text-amber-600 font-bold">${curTyped}</span>`;
+  } else {
+    const typed = feedState.flickBuffer;
+    const remLen = Math.max(0, q.reading.length - typed.length);
+    const masked = save.difficulty === 'beginner' ? q.reading.slice(typed.length) : '●'.repeat(remLen);
+    hiraEl.innerHTML = `<span class="text-emerald-600">${typed}</span><span class="text-slate-300">${masked}</span>`;
+    romaEl.textContent = '下のフリックパッドでよみがなを入力';
+  }
+}
+
+function completeCurrentFeedQuestion() {
+  SFX.eat();
+  const q = feedState.questions[feedState.qIndex];
+  feedState.combo++;
+  feedState.correctCount++;
+  feedState.eatenWords.push(q);
+
+  const base = 15 + q.grade * 2;
+  const mult = save.difficulty === 'master' ? 1.5 : 1.0;
+  const gained = Math.round(base * mult + Math.min(6, feedState.combo));
+
+  feedState.sessionExp += gained;
+  save.exp += gained;
+  save.stats[q.attr] = (save.stats[q.attr] || 0) + 1;
+  save.level = Math.floor(save.eatenKanji.length / 4) + 1;
+
+  if (!save.eatenKanji.some(item => item.display === q.display)) {
+    save.eatenKanji.push({ ...q });
+  }
+
+  if (feedState.combo >= 2) {
+    document.getElementById('play-combo').textContent = feedState.combo;
+    document.getElementById('play-combo-badge').classList.remove('hidden');
+  }
+  document.getElementById('play-cheer').textContent = `パクッ！ +${gained} EXP`;
+  spawnEatBurst();
+
+  feedState.qIndex++;
+  if (feedState.qIndex >= feedState.questions.length) {
+    setTimeout(finishFeedingSession, 320);
+  } else {
+    setTimeout(loadCurrentFeedQuestion, 200);
+  }
+}
+
+function spawnEatBurst() {
+  const layer = document.getElementById('play-fx-layer');
+  const icons = ['✨', '🍙', '⭐', '💫'];
+  for (let i = 0; i < 6; i++) {
+    const el = document.createElement('div');
+    el.textContent = icons[i % icons.length];
+    el.style.position = 'absolute';
+    el.style.left = `${30 + Math.random() * 40}%`;
+    el.style.top = '45%';
+    el.style.fontSize = '18px';
+    el.style.transition = 'all 0.5s ease-out';
+    layer.appendChild(el);
+    requestAnimationFrame(() => {
+      el.style.transform = `translate(${(Math.random() - 0.5) * 110}px, ${-45 - Math.random() * 50}px) scale(1.3)`;
+      el.style.opacity = '0';
+    });
+    setTimeout(() => el.remove(), 520);
+  }
+}
+
+function abortFeeding() {
+  feedState.active = false;
+  switchTab('home');
+}
+
+function finishFeedingSession() {
+  feedState.active = false;
+  if (save.difficulty === 'master' && feedState.correctCount >= 4) {
+    save.masterChallengeCount++;
+  }
+  save.level = Math.floor(save.eatenKanji.length / 4) + 1;
+  persistSave();
+
+  const acc = feedState.sessionStrokes > 0
+    ? Math.max(0, Math.round(((feedState.sessionStrokes - feedState.sessionMistakes) / feedState.sessionStrokes) * 100))
+    : 100;
+
+  document.getElementById('res-correct').textContent = feedState.correctCount;
+  document.getElementById('res-accuracy').textContent = acc;
+  document.getElementById('res-exp').textContent = feedState.sessionExp;
+
+  const listEl = document.getElementById('res-words-list');
+  listEl.innerHTML = feedState.eatenWords.map(w => `
+    <span class="bg-white border border-slate-300 rounded-lg px-2 py-0.5 text-xs font-bold text-slate-800">
+      ${w.display}<span class="text-[10px] text-slate-500 ml-0.5">(${w.reading})</span>
+    </span>
+  `).join('') || '<span class="text-xs text-slate-400">なし</span>';
+
+  const cur = CREATURES[save.creatureId];
+  const canEvolve = cur && cur.nextExp < 9999 && save.exp >= cur.nextExp;
+  const evoBanner = document.getElementById('res-evo-banner');
+  const backBtn = document.getElementById('res-back-home-btn');
+
+  if (canEvolve) {
+    evoBanner.classList.remove('hidden');
+    backBtn.classList.add('hidden');
+  } else {
+    evoBanner.classList.add('hidden');
+    backBtn.classList.remove('hidden');
+  }
+
+  switchTab('result');
+}
+
+/**
+ * ============================================================================
+ * 10. 共通入力ハンドラ（PCローマ字 ＆ カスタム12キーフリック）
+ * ============================================================================
+ */
+document.addEventListener('keydown', (e) => {
+  if (save.inputMode !== 'pc') return;
+  if (!feedState.active && !arenaState.active) return;
+  if (arenaState.active && arenaState.pausedForPass) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (/^[a-z\-']$/.test(key)) {
+    e.preventDefault();
+    processRomajiInput(key);
+  }
+});
+
+document.getElementById('hidden-romaji-input').addEventListener('input', (e) => {
+  const val = e.target.value.toLowerCase();
+  e.target.value = '';
+  if (!feedState.active && !arenaState.active) return;
+  if (arenaState.active && arenaState.pausedForPass) return;
+  for (const ch of val) {
+    if (/^[a-z\-']$/.test(ch)) processRomajiInput(ch);
+  }
+});
+
+function processRomajiInput(ch) {
+  const session = feedState.active ? feedState : (arenaState.active ? arenaState : null);
+  if (!session) return;
+
+  const tok = session.tokens[session.tokenIdx];
+  if (!tok) return;
+
+  if (feedState.active) {
+    feedState.sessionStrokes++;
+    save.totalKeystrokes++;
+  }
+
+  const next = session.romaBuffer + ch;
+  if (tok.romas.includes(next)) {
+    SFX.type();
+    session.romaBuffer = '';
+    session.tokenIdx++;
+    if (session.tokenIdx >= session.tokens.length) {
+      if (feedState.active) completeCurrentFeedQuestion();
+      else if (arenaState.active) onArenaWordSolved();
+    } else {
+      if (feedState.active) updatePlayTypingDisplay();
+      else updateArenaTypingDisplay();
+    }
+  } else if (tok.romas.some(r => r.startsWith(next))) {
+    SFX.type();
+    session.romaBuffer = next;
+    if (feedState.active) updatePlayTypingDisplay();
+    else updateArenaTypingDisplay();
+  } else {
+    SFX.wrong();
+    if (feedState.active) {
+      feedState.sessionMistakes++;
+      save.totalMistakes++;
+      feedState.combo = 0;
+      document.getElementById('play-combo-badge').classList.add('hidden');
+      document.getElementById('play-cheer').textContent = 'おっと！ もういちど！';
+      shakeElement('word-card');
+    } else {
+      document.getElementById('arena-battle-log').textContent = 'ミスタイプ！ あわてず打とう！';
+      shakeElement('arena-word-box');
+    }
+  }
+}
+
+function shakeElement(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('animate-shake');
+  void el.offsetWidth;
+  el.classList.add('animate-shake');
+}
+
+// --- フリックパッド処理 ---
+let activeTouchBtn = null;
+let startTouchX = 0;
+let startTouchY = 0;
+let pendingFlickChar = '';
+
+const DAKUTEN_MAP = {
+  'か': 'が', 'が': 'か', 'き': 'ぎ', 'ぎ': 'き', 'く': 'ぐ', 'ぐ': 'く', 'け': 'げ', 'げ': 'け', 'こ': 'ご', 'ご': 'こ',
+  'さ': 'ざ', 'ざ': 'さ', 'し': 'じ', 'じ': 'し', 'す': 'ず', 'ず': 'す', 'せ': 'ぜ', 'ぜ': 'せ', 'そ': 'ぞ', 'ぞ': 'そ',
+  'た': 'だ', 'だ': 'た', 'ち': 'ぢ', 'ぢ': 'ち', 'つ': 'っ', 'っ': 'づ', 'づ': 'つ', 'て': 'で', 'で': 'て', 'と': 'ど', 'ど': 'と',
+  'は': 'ば', 'ば': 'ぱ', 'ぱ': 'は', 'ひ': 'び', 'び': 'ぴ', 'ぴ': 'ひ', 'ふ': 'ぶ', 'ぶ': 'ぷ', 'ぷ': 'ふ', 'へ': 'べ', 'べ': 'ぺ', 'ぺ': 'へ', 'ほ': 'ぼ', 'ぼ': 'ぽ', 'ぽ': 'ほ',
+  'や': 'ゃ', 'ゃ': 'や', 'ゆ': 'ゅ', 'ゅ': 'ゆ', 'よ': 'ょ', 'ょ': 'よ',
+  'あ': 'ぁ', 'ぁ': 'あ', 'い': 'ぃ', 'ぃ': 'い', 'う': 'ぅ', 'ぅ': 'う', 'え': 'ぇ', 'ぇ': 'え', 'お': 'ぉ', 'ぉ': 'お'
+};
+
+function initCustomFlickPad() {
+  const preview = document.getElementById('flick-preview');
+  const pad = document.getElementById('input-area-flick');
+  const buttons = pad.querySelectorAll('.flick-btn[data-center]');
+
+  buttons.forEach(btn => {
+    const cCenter = btn.dataset.center;
+    const cLeft = btn.dataset.left || cCenter;
+    const cUp = btn.dataset.up || cCenter;
+    const cRight = btn.dataset.right || cCenter;
+    const cDown = btn.dataset.down || cCenter;
+
+    const handleStart = (x, y) => {
+      activeTouchBtn = btn;
+      startTouchX = x;
+      startTouchY = y;
+      pendingFlickChar = cCenter;
+      btn.classList.add('active-touch');
+
+      const btnRect = btn.getBoundingClientRect();
+      const padRect = pad.getBoundingClientRect();
+      preview.style.left = `${btnRect.left - padRect.left + btnRect.width / 2}px`;
+      preview.style.top = `${btnRect.top - padRect.top}px`;
+      preview.textContent = pendingFlickChar;
+      preview.classList.remove('hidden');
+    };
+
+    const handleMove = (x, y) => {
+      if (activeTouchBtn !== btn) return;
+      const dx = x - startTouchX;
+      const dy = y - startTouchY;
+      const distThreshold = 18;
+
+      if (Math.abs(dx) < distThreshold && Math.abs(dy) < distThreshold) {
+        pendingFlickChar = cCenter;
+      } else if (Math.abs(dx) > Math.abs(dy)) {
+        pendingFlickChar = dx < 0 ? cLeft : cRight;
+      } else {
+        pendingFlickChar = dy < 0 ? cUp : cDown;
+      }
+      preview.textContent = pendingFlickChar;
+    };
+
+    const handleEnd = () => {
+      if (activeTouchBtn !== btn) return;
+      btn.classList.remove('active-touch');
+      preview.classList.add('hidden');
+      activeTouchBtn = null;
+      if (pendingFlickChar) commitFlickChar(pendingFlickChar);
+    };
+
+    btn.addEventListener('touchstart', e => {
+      e.preventDefault();
+      handleStart(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+
+    btn.addEventListener('touchmove', e => {
+      e.preventDefault();
+      handleMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+
+    btn.addEventListener('touchend', e => {
+      e.preventDefault();
+      handleEnd();
+    });
+
+    btn.addEventListener('mousedown', e => handleStart(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => {
+      if (activeTouchBtn === btn) handleMove(e.clientX, e.clientY);
+    });
+    window.addEventListener('mouseup', () => {
+      if (activeTouchBtn === btn) handleEnd();
+    });
+  });
+}
+
+function getActiveFlickSession() {
+  if (save.inputMode !== 'flick') return null;
+  if (feedState.active) return feedState;
+  if (arenaState.active && !arenaState.pausedForPass) return arenaState;
+  return null;
+}
+
+function commitFlickChar(ch) {
+  const session = getActiveFlickSession();
+  if (!session) return;
+  SFX.type();
+  if (feedState.active) {
+    feedState.sessionStrokes++;
+    save.totalKeystrokes++;
+  }
+  session.flickBuffer += ch;
+  evaluateFlickBuffer();
+}
+
+function handleFlickDakuten() {
+  const session = getActiveFlickSession();
+  if (!session || !session.flickBuffer) return;
+  const last = session.flickBuffer.slice(-1);
+  const toggled = DAKUTEN_MAP[last];
+  if (toggled) {
+    SFX.type();
+    session.flickBuffer = session.flickBuffer.slice(0, -1) + toggled;
+    evaluateFlickBuffer();
+  }
+}
+
+function handleFlickBackspace() {
+  const session = getActiveFlickSession();
+  if (!session || session.flickBuffer.length === 0) return;
+  SFX.tap();
+  session.flickBuffer = session.flickBuffer.slice(0, -1);
+  if (feedState.active) updatePlayTypingDisplay();
+  else updateArenaTypingDisplay();
+}
+
+function clearFlickBuffer() {
+  const session = getActiveFlickSession();
+  if (!session) return;
+  SFX.tap();
+  session.flickBuffer = '';
+  if (feedState.active) updatePlayTypingDisplay();
+  else updateArenaTypingDisplay();
+}
+
+function handleSkipAction() {
+  if (feedState.active) {
+    const q = feedState.questions[feedState.qIndex];
+    SFX.wrong();
+    feedState.combo = 0;
+    document.getElementById('play-combo-badge').classList.add('hidden');
+    document.getElementById('play-cheer').textContent = `こたえは「${q.reading}」だったよ！`;
+    shakeElement('word-card');
+    feedState.qIndex++;
+    if (feedState.qIndex >= feedState.questions.length) {
+      setTimeout(finishFeedingSession, 450);
+    } else {
+      setTimeout(loadCurrentFeedQuestion, 450);
+    }
+  } else if (arenaState.active && !arenaState.pausedForPass) {
+    onArenaTimeOut();
+  }
+}
+
+function evaluateFlickBuffer() {
+  const session = getActiveFlickSession();
+  if (!session) return;
+  const targetReading = feedState.active
+    ? feedState.questions[feedState.qIndex].reading
+    : arenaState.currentWord.reading;
+
+  const cur = session.flickBuffer;
+  if (cur === targetReading) {
+    if (feedState.active) completeCurrentFeedQuestion();
+    else onArenaWordSolved();
+    return;
+  }
+
+  if (!targetReading.startsWith(cur)) {
+    const last = cur.slice(-1);
+    const alt1 = DAKUTEN_MAP[last];
+    const alt2 = alt1 ? DAKUTEN_MAP[alt1] : null;
+    const prefix = cur.slice(0, -1);
+    const canFix = (alt1 && targetReading.startsWith(prefix + alt1)) || (alt2 && targetReading.startsWith(prefix + alt2));
+
+    if (!canFix) {
+      SFX.wrong();
+      session.flickBuffer = '';
+      if (feedState.active) {
+        feedState.sessionMistakes++;
+        save.totalMistakes++;
+        feedState.combo = 0;
+        document.getElementById('play-combo-badge').classList.add('hidden');
+        document.getElementById('play-cheer').textContent = 'よみかたが ちがうみたい！';
+        shakeElement('word-card');
+      } else {
+        document.getElementById('arena-battle-log').textContent = 'よみかたが違う！ 打ち直そう！';
+        shakeElement('arena-word-box');
+      }
+    }
+  }
+
+  if (feedState.active) updatePlayTypingDisplay();
+  else updateArenaTypingDisplay();
+}
+
+/**
+ * ============================================================================
+ * 11. 進化ツリーロジック（全27種・なでなで・達人・ギガチップ対応）
+ * ============================================================================
+ */
+function resolveNextCreatureId() {
+  const cur = save.creatureId;
+
+  // レイド報酬ギガチップを持っている場合の特別進化ルート
+  if (save.gigaChips >= 2 && cur === 'gigakaneshii') return 'omegadamashii';
+  if (save.gigaChips >= 1 && ['metalshii', 'blazeshii', 'aquashii', 'forestshii', 'mysteryshii'].includes(cur)) {
+    return 'gigakaneshii';
+  }
+
+  if (cur === 'egg') return 'pikoshii';
+
+  const sorted = Object.entries(save.stats).sort((a, b) => b[1] - a[1]);
+  const topAttr = sorted[0][1] > 0 ? sorted[0][0] : 'fire';
+
+  if (cur === 'pikoshii') {
+    if (save.love >= 15) return 'lovelyshii';
+    const map = { fire: 'hinoshii', water: 'mizushii', wood: 'kinoshii', metal: 'kaneshii', mystery: 'hatenashii' };
+    return map[topAttr] || 'hinoshii';
+  }
+
+  if (['hinoshii', 'mizushii', 'kinoshii', 'kaneshii', 'hatenashii', 'lovelyshii'].includes(cur)) {
+    if (save.masterChallengeCount >= 3 && cur !== 'lovelyshii') return 'hikarishii';
+    if (save.love >= 30) return 'angelshii';
+    const stage2Map = {
+      hinoshii: 'blazeshii', mizushii: 'aquashii', kinoshii: 'forestshii',
+      kaneshii: 'metalshii', hatenashii: 'mysteryshii', lovelyshii: 'angelshii'
+    };
+    return stage2Map[cur] || 'blazeshii';
+  }
+
+  const stage3Map = {
+    blazeshii: 'kaenryushii', aquashii: 'kaioushii', forestshii: 'jukaioushii',
+    metalshii: 'kuroganeshii', mysteryshii: 'akashicshii', angelshii: 'seraphishii',
+    hikarishii: 'kouteishii', gigakaneshii: 'omegadamashii'
+  };
+  return stage3Map[cur] || cur;
+}
+
+function debugInstantEvolve() {
+  const cur = CREATURES[save.creatureId];
+  if (cur.nextExp >= 9999) {
+    showDialog('👑', 'すでに完全体！', 'さいこうランクまで進化しているよ！「🥚新タマゴ」を押すと図鑑を残したまま別の進化ルートを育てられるよ！');
+    return;
+  }
+  save.exp = cur.nextExp;
+  startEvolutionCutscene();
+}
+
+function startEvolutionCutscene(forcedTargetId = null) {
+  const oldId = save.creatureId;
+  const oldData = CREATURES[oldId];
+  const nextId = forcedTargetId || resolveNextCreatureId();
+  const nextData = CREATURES[nextId];
+
+  switchTab('evolution');
+  const flash = document.getElementById('evo-flash');
+  const statusText = document.getElementById('evo-status-text');
+  const resBox = document.getElementById('evo-result-box');
+
+  flash.classList.add('hidden');
+  resBox.classList.add('hidden');
+  statusText.textContent = forcedTargetId
+    ? `🧬 2つのモジダマしぃが がったいする……！`
+    : `おや！？ ${oldData.name} の ようすが……！`;
+
+  renderPixelSprite('evo-canvas', oldId, 0);
+  SFX.evolve();
+
+  let toggle = false;
+  const blinkInterval = setInterval(() => {
+    toggle = !toggle;
+    renderPixelSprite('evo-canvas', toggle ? nextId : oldId, toggle ? 1 : 0);
+  }, 150);
+
+  setTimeout(() => flash.classList.remove('hidden'), 1450);
+
+  setTimeout(() => {
+    clearInterval(blinkInterval);
+    flash.classList.add('hidden');
+
+    save.creatureId = nextId;
+    save.exp = 0;
+    if (!save.discoveredIds.includes(nextId)) {
+      save.discoveredIds.push(nextId);
+    }
+    persistSave();
+
+    renderPixelSprite('evo-canvas', nextId, 0);
+    statusText.textContent = forcedTargetId ? '🧬 がったいしんか せいこう！！ 🧬' : '✨ しんか せいこう！！ ✨';
+    document.getElementById('evo-new-stage').textContent = `${nextData.stage} / ${nextData.attrLabel}`;
+    document.getElementById('evo-new-name').textContent = nextData.name;
+    document.getElementById('evo-new-desc').textContent = nextData.desc;
+    resBox.classList.remove('hidden');
+  }, 2500);
+}
+
+/**
+ * ============================================================================
+ * 12. たいせん＆合体システム（全4モード＋おすそわけミニゲーム）
+ * ============================================================================
+ */
+function openBattleMenu() {
+  stopArenaTimer();
+  shareBattleState.active = false;
+  document.getElementById('battle-menu-view').classList.remove('hidden');
+  document.getElementById('relay-setup-view').classList.add('hidden');
+  document.getElementById('arena-battle-view').classList.add('hidden');
+  document.getElementById('share-battle-arena').classList.add('hidden');
+
+  document.getElementById('battle-my-skill-count').textContent = save.eatenKanji.length;
+  document.getElementById('my-jumon-output').value = generateMyJumon();
+}
+
+function generateMyJumon() {
+  const topWords = save.eatenKanji.slice(-8).map(w => w.display);
+  const payload = { c: save.creatureId, l: save.level, w: topWords };
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  return `モジ-${encoded}`;
+}
+
+function parseJumonString(raw) {
+  const code = raw.trim().startsWith('モジ-') ? raw.trim().slice(3) : raw.trim();
+  const json = decodeURIComponent(escape(atob(code)));
+  return JSON.parse(json);
+}
+
+function copyMyJumon() {
+  SFX.tap();
+  const input = document.getElementById('my-jumon-output');
+  input.select();
+  input.setSelectionRange(0, 99999);
+  try {
+    document.execCommand('copy');
+    showDialog('📋', 'じゅもんをコピーしたよ！', 'LINEやメモ帳などで友だちに送って、対戦や合体进化をしよう！');
+  } catch (e) {
+    showDialog('📜', 'キミのじゅもん', input.value);
+  }
+}
+
+// --- じゅもん対戦 ---
+function startJumonBattle() {
+  SFX.tap();
+  const raw = document.getElementById('friend-jumon-input').value.trim();
+  if (!raw) {
+    showDialog('📜', 'じゅもんを入れてね', '友だちの「モジ-〇〇」というじゅもんを貼り付けてね！');
+    return;
+  }
+  try {
+    const data = parseJumonString(raw);
+    const enemyCreature = CREATURES[data.c] || CREATURES.blazeshii;
+    const friendWords = (data.w || [])
+      .map(disp => KANJI_BANK.find(k => k.display === disp))
+      .filter(Boolean);
+
+    startArenaBattle('jumon', {
+      enemyId: enemyCreature.id,
+      enemyName: `友だちの${enemyCreature.name}`,
+      enemyLevel: data.l || 1,
+      enemyDeck: friendWords
+    });
+  } catch (e) {
+    showDialog('⚠️', 'じゅもんが読み取れないよ', '文字が欠けていないか確認して、もういちど貼り付けてみてね！');
+  }
+}
+
+// --- じゅもん合体進化（ジョグレス） ---
+function tryJumonFusion() {
+  SFX.tap();
+  const raw = document.getElementById('friend-jumon-input').value.trim();
+  if (!raw) {
+    showDialog('🧬', '合体する友だちのじゅもんを入れてね', '友だちのじゅもんを入力して「🧬合体!」を押すと、2体の属性が合わさった特別なモジダマしぃに合体進化するよ！');
+    return;
+  }
+  if (save.creatureId === 'egg') {
+    showDialog('🥚', 'まだタマゴだよ！', 'まずは「ごはん」でモジダマを孵化させてから合体しよう！');
+    return;
+  }
+  try {
+    const data = parseJumonString(raw);
+    const partner = CREATURES[data.c] || CREATURES.hinoshii;
+    const myC = CREATURES[save.creatureId];
+
+    const pairAttrs = [myC.attr, partner.attr];
+    let fusionId = 'nijigamishii';
+    if (pairAttrs.includes('fire') && pairAttrs.includes('wood')) fusionId = 'kajuushii';
+    else if (pairAttrs.includes('water') && pairAttrs.includes('metal')) fusionId = 'hyougashii';
+    else if (myC.attr === partner.attr && myC.attr === 'fire') fusionId = 'kajuushii';
+    else if (myC.attr === partner.attr && myC.attr === 'water') fusionId = 'hyougashii';
+
+    const targetC = CREATURES[fusionId];
+    showDialog(
+      '🧬',
+      `${myC.name} × ${partner.name}！`,
+      `漢字の偏と旁が合わさるように合体して\n「${targetC.name}（${targetC.attrLabel}）」へ進化しますか？`,
+      `
+        <button onclick="closeModal()" class="btn-3d bg-slate-200 text-slate-800 font-extrabold px-4 py-1.5 rounded-xl text-xs">やめる</button>
+        <button onclick="closeModal(); startEvolutionCutscene('${fusionId}')" class="btn-3d bg-fuchsia-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs">合体進化する！</button>
+      `
+    );
+  } catch (e) {
+    showDialog('⚠️', 'じゅもんが読み取れないよ', '文字が正しいか確認してみてね！');
+  }
+}
+
+// --- リレーモードセットアップ ---
+let pendingRelayMode = 'raid'; // 'raid' | 'versus'
+
+function openRelaySetup(mode) {
+  SFX.tap();
+  pendingRelayMode = mode;
+  document.getElementById('battle-menu-view').classList.add('hidden');
+  document.getElementById('relay-setup-view').classList.remove('hidden');
+
+  const myC = CREATURES[save.creatureId];
+  document.getElementById('relay-setup-title').textContent = mode === 'raid'
+    ? '🤖 協力リレーレイド準備'
+    : '🔄 交互リレー対戦準備';
+  document.getElementById('relay-p1-summary').textContent = `${myC.name} (Lv.${save.level} / ${myC.attrLabel})`;
+}
+
+function launchRelayMode() {
+  SFX.tap();
+  const raw = document.getElementById('relay-p2-jumon').value.trim();
+  const presetId = document.getElementById('relay-p2-preset').value;
+
+  let p2Creature = CREATURES[presetId];
+  let p2Level = save.level;
+  let p2Deck = [];
+
+  if (raw) {
+    try {
+      const data = parseJumonString(raw);
+      p2Creature = CREATURES[data.c] || p2Creature;
+      p2Level = data.l || 1;
+      p2Deck = (data.w || []).map(d => KANJI_BANK.find(k => k.display === d)).filter(Boolean);
+    } catch (e) {
+      showDialog('⚠️', '2Pのじゅもんエラー', 'じゅもんが正しくないため、空欄にしてレンタル相棒で出撃するか、正しいじゅもんを入れてね！');
+      return;
+    }
+  }
+
+  if (pendingRelayMode === 'raid') {
+    const lv = Number(document.getElementById('raid-level-select').value);
+    const raidHpMap = { 1: 120, 2: 160, 3: 200, 4: 250, 5: 320 };
+    const raidNameMap = {
+      1: 'Lv.1 ロボダマ・Mk1',
+      2: 'Lv.2 ロボダマ・ガード',
+      3: 'Lv.3 ロボダマ・ブレード',
+      4: 'Lv.4 ロボダマ・オメガ',
+      5: 'Lv.5 ギガロボダマ'
+    };
+    startArenaBattle('raid', {
+      raidLevel: lv,
+      enemyId: 'robodama',
+      enemyName: raidNameMap[lv],
+      enemyMaxHp: raidHpMap[lv],
+      p2Creature,
+      p2Level,
+      p2Deck
+    });
+  } else {
+    startArenaBattle('relay_vs', {
+      p2Creature,
+      p2Level,
+      p2Deck
+    });
+  }
+}
+
+/**
+ * ============================================================================
+ * 13. ドット絵アリーナバトルエンジン
+ *     - 'cpu' / 'jumon' : 攻防ミックスバトル（パターンB）
+ *     - 'raid'          : 協力リレーレイド（対ロボダマLv1〜5）
+ *     - 'relay_vs'      : 交互リレー対戦（2人入力後にアニメ＆相性・攻守計算で激突）
+ * ============================================================================
+ */
+let arenaState = {
+  active: false,
+  type: 'cpu', // 'cpu' | 'jumon' | 'raid' | 'relay_vs'
+  leftSprite: 'pikoshii',
+  rightSprite: 'blazeshii',
+  leftHp: 100,
+  leftMaxHp: 100,
+  rightHp: 100,
+  rightMaxHp: 100,
+  turnPhase: 'attack', // 'attack' | 'defense'
+  relayPlayer: 1, // 1 or 2
+  pausedForPass: false,
+  p1Data: null,
+  p2Data: null,
+  raidLevel: 1,
+  // 交互リレー対戦用の一時蓄積スコア
+  vsRoundStage: 'p1_input', // 'p1_input' | 'p2_input' | 'clash'
+  p1RoundPower: 0,
+  p2RoundPower: 0,
+  myDeck: [],
+  enemyDeck: [],
+  currentWord: null,
+  tokens: [],
+  tokenIdx: 0,
+  romaBuffer: '',
+  flickBuffer: '',
+  timeLeft: 100,
+  timerId: null
+};
+
+function startArenaBattle(type, opts = {}) {
+  const myC = CREATURES[save.creatureId] || CREATURES.egg;
+  const myDeck = save.eatenKanji.length > 0 ? [...save.eatenKanji] : KANJI_BANK.filter(k => k.grade === 1).slice(0, 12);
+
+  let enemyId = opts.enemyId || ['hinoshii', 'mizushii', 'kinoshii', 'blazeshii', 'aquashii', 'metalshii'][Math.floor(Math.random() * 6)];
+  let enemyC = CREATURES[enemyId] || CREATURES.blazeshii;
+  let enemyDeck = (opts.enemyDeck && opts.enemyDeck.length > 0)
+    ? opts.enemyDeck
+    : KANJI_BANK.filter(k => k.grade <= Math.min(6, Math.max(1, Math.ceil(save.level / 2)))).slice(0, 18);
+
+  const myMaxHp = 100 + (save.level - 1) * 10;
+  let rightMaxHp = opts.enemyMaxHp || (100 + ((opts.enemyLevel || save.level) - 1) * 10);
+
+  arenaState = {
+    active: true,
+    type,
+    leftSprite: myC.id,
+    rightSprite: type === 'relay_vs' ? opts.p2Creature.id : enemyId,
+    leftHp: myMaxHp,
+    leftMaxHp: myMaxHp,
+    rightHp: rightMaxHp,
+    rightMaxHp: rightMaxHp,
+    turnPhase: 'attack',
+    relayPlayer: 1,
+    pausedForPass: false,
+    p1Data: { creature: myC, level: save.level, deck: myDeck },
+    p2Data: opts.p2Creature ? { creature: opts.p2Creature, level: opts.p2Level || 1, deck: opts.p2Deck?.length ? opts.p2Deck : myDeck } : null,
+    raidLevel: opts.raidLevel || 1,
+    vsRoundStage: 'p1_input',
+    p1RoundPower: 0,
+    p2RoundPower: 0,
+    myDeck,
+    enemyDeck,
+    currentWord: null,
+    tokens: [],
+    tokenIdx: 0,
+    romaBuffer: '',
+    flickBuffer: '',
+    timeLeft: 100,
+    timerId: null
+  };
+
+  document.getElementById('battle-menu-view').classList.add('hidden');
+  document.getElementById('relay-setup-view').classList.add('hidden');
+  document.getElementById('arena-battle-view').classList.remove('hidden');
+  document.getElementById('relay-pass-overlay').classList.add('hidden');
+
+  if (type === 'relay_vs') {
+    document.getElementById('arena-left-name').textContent = `1P:${myC.name}`;
+    document.getElementById('arena-right-name').textContent = `2P:${opts.p2Creature.name}`;
+  } else if (type === 'raid') {
+    document.getElementById('arena-left-name').textContent = `1P:${myC.name}`;
+    document.getElementById('arena-right-name').textContent = opts.enemyName;
+  } else {
+    document.getElementById('arena-left-name').textContent = `${myC.name} (Lv.${save.level})`;
+    document.getElementById('arena-right-name').textContent = opts.enemyName || `相手:${enemyC.name}`;
+  }
+
+  updateArenaHpUI();
+  renderPixelSprite('arena-left-canvas', arenaState.leftSprite, 0);
+  renderPixelSprite('arena-right-canvas', arenaState.rightSprite, 0);
+
+  mountInputDockTo('battle-input-wrapper');
+  setupNextArenaTurn();
+
+  if (save.inputMode === 'pc') {
+    setTimeout(() => document.getElementById('hidden-romaji-input').focus(), 80);
+  }
+}
+
+function stopArenaTimer() {
+  arenaState.active = false;
+  if (arenaState.timerId) {
+    clearInterval(arenaState.timerId);
+    arenaState.timerId = null;
+  }
+}
+
+function exitArenaBattle() {
+  SFX.tap();
+  stopArenaTimer();
+  openBattleMenu();
+}
+
+function updateArenaHpUI() {
+  document.getElementById('arena-left-hp-text').textContent = `${Math.max(0, arenaState.leftHp)}/${arenaState.leftMaxHp}`;
+  document.getElementById('arena-right-hp-text').textContent = `${Math.max(0, arenaState.rightHp)}/${arenaState.rightMaxHp}`;
+  document.getElementById('arena-left-hp-bar').style.width = `${Math.max(0, (arenaState.leftHp / arenaState.leftMaxHp) * 100)}%`;
+  document.getElementById('arena-right-hp-bar').style.width = `${Math.max(0, (arenaState.rightHp / arenaState.rightMaxHp) * 100)}%`;
+}
+
+function setupNextArenaTurn() {
+  if (!arenaState.active) return;
+  arenaState.pausedForPass = false;
+  document.getElementById('relay-pass-overlay').classList.add('hidden');
+
+  const pill = document.getElementById('arena-turn-pill');
+  const banner = document.getElementById('arena-role-banner');
+  let wordPool = arenaState.myDeck;
+
+  if (arenaState.type === 'cpu' || arenaState.type === 'jumon') {
+    if (arenaState.turnPhase === 'attack') {
+      pill.textContent = '⚔️ こうげきターン';
+      pill.className = 'bg-amber-400 text-slate-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900';
+      banner.textContent = 'キミのとくい漢字ワザを打ち込んで攻撃！';
+      banner.className = 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-200 text-slate-900 border border-slate-900 mb-0.5';
+      wordPool = arenaState.myDeck;
+    } else {
+      pill.textContent = '🛡️ ぼうぎょターン';
+      pill.className = 'bg-sky-400 text-slate-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900';
+      banner.textContent = '相手の漢字ワザが飛んできた！打ち返してガード！';
+      banner.className = 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-200 text-sky-950 border border-slate-900 mb-0.5';
+      wordPool = arenaState.enemyDeck;
+    }
+  } else if (arenaState.type === 'raid') {
+    const isP1 = arenaState.relayPlayer === 1;
+    const activeData = isP1 ? arenaState.p1Data : arenaState.p2Data;
+    arenaState.leftSprite = activeData.creature.id;
+    document.getElementById('arena-left-name').textContent = `${isP1 ? '🔵1P' : '🔴2P'}:${activeData.creature.name}`;
+    renderPixelSprite('arena-left-canvas', arenaState.leftSprite, spriteFrame);
+
+    pill.textContent = isP1 ? '🔵 1Pの攻撃ターン' : '🔴 2Pの攻撃ターン';
+    pill.className = isP1
+      ? 'bg-sky-400 text-slate-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900'
+      : 'bg-rose-400 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900';
+    banner.textContent = `${isP1 ? '1P' : '2P'}の漢字ワザでロボダマを攻撃！`;
+    wordPool = activeData.deck;
+  } else if (arenaState.type === 'relay_vs') {
+    const isP1 = arenaState.vsRoundStage === 'p1_input';
+    const activeData = isP1 ? arenaState.p1Data : arenaState.p2Data;
+    pill.textContent = isP1 ? '🔵 1P パワーチャージ' : '🔴 2P パワーチャージ';
+    pill.className = isP1
+      ? 'bg-sky-400 text-slate-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900'
+      : 'bg-rose-400 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-slate-900';
+    banner.textContent = `${isP1 ? '🔵1P' : '🔴2P'}の入力ターン！速く打つほど威力アップ！`;
+    wordPool = activeData.deck;
+  }
+
+  const w = wordPool[Math.floor(Math.random() * wordPool.length)];
+  arenaState.currentWord = w;
+  arenaState.tokens = parseHiraganaTokens(w.reading);
+  arenaState.tokenIdx = 0;
+  arenaState.romaBuffer = '';
+  arenaState.flickBuffer = '';
+  arenaState.timeLeft = 100;
+
+  // 防御ターンや対戦時は読みがいのある駆け引きのため、見習い設定でも低学年は表示・高学年はヒントに
+  document.getElementById('arena-furigana').textContent = save.difficulty === 'beginner' ? w.reading : '？？？';
+  document.getElementById('arena-word-display').innerHTML = renderColoredWordHtml(w, 'text-xl sm:text-2xl');
+  document.getElementById('arena-battle-log').textContent = 'よみがなを入力しよう！';
+
+  updateArenaTypingDisplay();
+
+  if (arenaState.timerId) clearInterval(arenaState.timerId);
+  arenaState.timerId = setInterval(() => {
+    if (!arenaState.active || arenaState.pausedForPass) return;
+    arenaState.timeLeft -= 1.1; // 約9秒制限
+    document.getElementById('arena-time-bar').style.width = `${Math.max(0, arenaState.timeLeft)}%`;
+    if (arenaState.timeLeft <= 0) {
+      onArenaTimeOut();
+    }
+  }, 100);
+}
+
+function updateArenaTypingDisplay() {
+  const w = arenaState.currentWord;
+  if (!w) return;
+  const hiraEl = document.getElementById('arena-typed-hira');
+  const romaEl = document.getElementById('arena-romaji-guide');
+
+  if (save.inputMode === 'pc') {
+    const done = arenaState.tokens.slice(0, arenaState.tokenIdx).map(t => t.hira).join('');
+    const left = arenaState.tokens.slice(arenaState.tokenIdx).map(t => t.hira).join('');
+    const masked = save.difficulty === 'beginner' ? left : '●'.repeat(left.length);
+    hiraEl.innerHTML = `<span class="text-emerald-600">${done}</span><span class="text-slate-300">${masked}</span>`;
+
+    const curTok = arenaState.tokens[arenaState.tokenIdx];
+    const curTyped = arenaState.romaBuffer;
+    const curLeft = curTok ? (curTok.romas.find(r => r.startsWith(curTyped)) || curTok.romas[0]).slice(curTyped.length) : '';
+    const rest = arenaState.tokens.slice(arenaState.tokenIdx + 1).map(t => t.romas[0]).join('');
+    romaEl.innerHTML = save.difficulty === 'beginner'
+      ? `<span class="text-amber-600 font-bold">${curTyped}</span><span>${curLeft + rest}</span>`
+      : `<span class="text-amber-600 font-bold">${curTyped}</span>`;
+  } else {
+    const typed = arenaState.flickBuffer;
+    const masked = save.difficulty === 'beginner' ? w.reading.slice(typed.length) : '●'.repeat(Math.max(0, w.reading.length - typed.length));
+    hiraEl.innerHTML = `<span class="text-emerald-600">${typed}</span><span class="text-slate-300">${masked}</span>`;
+    romaEl.textContent = 'フリックでよみがなを入力！';
+  }
+}
+
+function triggerArenaAttackAnimation(side, attrKey, labelText) {
+  const leftCanvas = document.getElementById('arena-left-canvas');
+  const rightCanvas = document.getElementById('arena-right-canvas');
+  const fxCenter = document.getElementById('arena-fx-center');
+  const meta = ATTR_META[attrKey] || ATTR_META.fire;
+
+  if (side === 'left') {
+    leftCanvas.classList.remove('anim-lunge-right');
+    void leftCanvas.offsetWidth;
+    leftCanvas.classList.add('anim-lunge-right');
+  } else {
+    rightCanvas.classList.remove('anim-lunge-left');
+    void rightCanvas.offsetWidth;
+    rightCanvas.classList.add('anim-lunge-left');
+  }
+
+  const burst = document.createElement('div');
+  burst.className = 'text-xl font-extrabold text-amber-300 drop-shadow-[0_2px_0_#0f172a] animate-pop';
+  burst.textContent = `${meta.fx} ${labelText}`;
+  fxCenter.appendChild(burst);
+  setTimeout(() => burst.remove(), 650);
+}
+
+function onArenaWordSolved() {
+  clearInterval(arenaState.timerId);
+  const w = arenaState.currentWord;
+  const myC = CREATURES[save.creatureId] || CREATURES.egg;
+
+  // 1) ひとりバトル / じゅもん対戦（攻防ミックス）
+  if (arenaState.type === 'cpu' || arenaState.type === 'jumon') {
+    if (arenaState.turnPhase === 'attack') {
+      SFX.attack();
+      const speedBonus = Math.round(arenaState.timeLeft * 0.15);
+      const dmg = Math.round(24 + (myC.atk * 0.25) + speedBonus);
+      arenaState.rightHp = Math.max(0, arenaState.rightHp - dmg);
+      updateArenaHpUI();
+      triggerArenaAttackAnimation('left', w.attr, `『${w.display}』${dmg}ダメージ！`);
+      document.getElementById('arena-battle-log').textContent = `💥 『${w.display}』のワザ発動！ ${dmg}ダメージ！`;
+
+      if (arenaState.rightHp <= 0) {
+        handleArenaVictory();
+        return;
+      }
+      arenaState.turnPhase = 'defense';
+      setTimeout(setupNextArenaTurn, 700);
+    } else {
+      // 防御ターン成功＝ガード＆カウンター！
+      SFX.guard();
+      const counterDmg = 18;
+      arenaState.rightHp = Math.max(0, arenaState.rightHp - counterDmg);
+      updateArenaHpUI();
+      triggerArenaAttackAnimation('left', w.attr, `ガード＆反撃 ${counterDmg}！`);
+      document.getElementById('arena-battle-log').textContent = `🛡️ 見事に読み切ってガード＆${counterDmg}反撃！`;
+
+      if (arenaState.rightHp <= 0) {
+        handleArenaVictory();
+        return;
+      }
+      arenaState.turnPhase = 'attack';
+      setTimeout(setupNextArenaTurn, 700);
+    }
+    return;
+  }
+
+  // 2) 協力リレーレイド（対ロボダマ）
+  if (arenaState.type === 'raid') {
+    SFX.attack();
+    const activeData = arenaState.relayPlayer === 1 ? arenaState.p1Data : arenaState.p2Data;
+    const dmg = Math.round(28 + (activeData.creature.atk * 0.3) + (arenaState.timeLeft * 0.15));
+    arenaState.rightHp = Math.max(0, arenaState.rightHp - dmg);
+    updateArenaHpUI();
+    triggerArenaAttackAnimation('left', w.attr, `協力アタック ${dmg}！`);
+    document.getElementById('arena-battle-log').textContent = `🤖 ロボダマに ${dmg} ダメージ！`;
+
+    if (arenaState.rightHp <= 0) {
+      handleArenaVictory();
+      return;
+    }
+
+    // 次のプレイヤーへリレー交代
+    arenaState.relayPlayer = arenaState.relayPlayer === 1 ? 2 : 1;
+    setTimeout(() => {
+      arenaState.pausedForPass = true;
+      document.getElementById('relay-pass-title').textContent = `次は ${arenaState.relayPlayer === 1 ? '🔵 1P' : '🔴 2P'} にバトンタッチ！`;
+      document.getElementById('relay-pass-desc').textContent = '端末を渡して、準備ができたらボタンを押してね！';
+      document.getElementById('relay-pass-overlay').classList.remove('hidden');
+    }, 650);
+    return;
+  }
+
+  // 3) 交互リレー対戦（1P入力 → 2P入力 → 激突バトル演出！）
+  if (arenaState.type === 'relay_vs') {
+    SFX.type();
+    if (arenaState.vsRoundStage === 'p1_input') {
+      arenaState.p1RoundPower = Math.round(30 + arenaState.timeLeft * 0.4);
+      arenaState.vsRoundStage = 'p2_input';
+      arenaState.pausedForPass = true;
+      document.getElementById('relay-pass-title').textContent = '🔵 1P入力完了！ 🔴 2Pへパス！';
+      document.getElementById('relay-pass-desc').textContent = '2Pの入力が終わると、2体のモジダマしぃが激突するぞ！';
+      document.getElementById('relay-pass-overlay').classList.remove('hidden');
+    } else if (arenaState.vsRoundStage === 'p2_input') {
+      arenaState.p2RoundPower = Math.round(30 + arenaState.timeLeft * 0.4);
+      executeRelayVsClash();
+    }
+  }
+}
+
+function confirmRelayPass() {
+  SFX.tap();
+  setupNextArenaTurn();
+  if (save.inputMode === 'pc') {
+    setTimeout(() => document.getElementById('hidden-romaji-input').focus(), 60);
+  }
+}
+
+function executeRelayVsClash() {
+  arenaState.pausedForPass = true;
+  const p1C = arenaState.p1Data.creature;
+  const p2C = arenaState.p2Data.creature;
+
+  const mult1to2 = getElementMultiplier(p1C.attr, p2C.attr);
+  const mult2to1 = getElementMultiplier(p2C.attr, p1C.attr);
+
+  const dmgTo2 = Math.max(8, Math.round((arenaState.p1RoundPower + p1C.atk * 0.4 - p2C.def * 0.25) * mult1to2));
+  const dmgTo1 = Math.max(8, Math.round((arenaState.p2RoundPower + p2C.atk * 0.4 - p1C.def * 0.25) * mult2to1));
+
+  document.getElementById('arena-turn-pill').textContent = '⚡ 激突バトル演出！';
+  document.getElementById('arena-role-banner').textContent = '相性＆ステータス反映でダメージ計算！';
+
+  // 1Pの攻撃アニメ
+  SFX.attack();
+  arenaState.rightHp = Math.max(0, arenaState.rightHp - dmgTo2);
+  updateArenaHpUI();
+  const eff1 = mult1to2 > 1 ? '効果ばつぐん！' : '';
+  triggerArenaAttackAnimation('left', p1C.attr, `1P攻撃 ${dmgTo2}! ${eff1}`);
+  document.getElementById('arena-battle-log').textContent = `🔵1Pの攻撃！ 2Pに ${dmgTo2} ダメージ！${eff1}`;
+
+  setTimeout(() => {
+    if (arenaState.rightHp <= 0) {
+      stopArenaTimer();
+      openBattleMenu();
+      showDialog('🏆', '🔵 1P のしょうり！', `${p1C.name} が ${p2C.name} に打ち勝った！`);
+      return;
+    }
+
+    // 2Pの攻撃アニメ
+    SFX.attack();
+    arenaState.leftHp = Math.max(0, arenaState.leftHp - dmgTo1);
+    updateArenaHpUI();
+    const eff2 = mult2to1 > 1 ? '効果ばつぐん！' : '';
+    triggerArenaAttackAnimation('right', p2C.attr, `2P攻撃 ${dmgTo1}! ${eff2}`);
+    document.getElementById('arena-battle-log').textContent = `🔴2Pの反撃！ 1Pに ${dmgTo1} ダメージ！${eff2}`;
+
+    setTimeout(() => {
+      if (arenaState.leftHp <= 0) {
+        stopArenaTimer();
+        openBattleMenu();
+        showDialog('🏆', '🔴 2P のしょうり！', `${p2C.name} が ${p1C.name} に打ち勝った！`);
+        return;
+      }
+
+      // 次のラウンドへ（1P入力に戻る）
+      arenaState.vsRoundStage = 'p1_input';
+      document.getElementById('relay-pass-title').textContent = 'つぎのラウンド！ 🔵 1Pへパス！';
+      document.getElementById('relay-pass-desc').textContent = '決着がつくまで交互に入力しよう！';
+      document.getElementById('relay-pass-overlay').classList.remove('hidden');
+    }, 950);
+  }, 950);
+}
+
+function onArenaTimeOut() {
+  clearInterval(arenaState.timerId);
+  SFX.damage();
+
+  if (arenaState.type === 'relay_vs') {
+    if (arenaState.vsRoundStage === 'p1_input') {
+      arenaState.p1RoundPower = 10;
+      arenaState.vsRoundStage = 'p2_input';
+      arenaState.pausedForPass = true;
+      document.getElementById('relay-pass-title').textContent = '時間切れ！ 🔴 2Pへパス！';
+      document.getElementById('relay-pass-desc').textContent = '2Pの入力ターンだよ！';
+      document.getElementById('relay-pass-overlay').classList.remove('hidden');
+    } else {
+      arenaState.p2RoundPower = 10;
+      executeRelayVsClash();
+    }
+    return;
+  }
+
+  const dmg = arenaState.type === 'raid' ? (22 + arenaState.raidLevel * 5) : 28;
+  arenaState.leftHp = Math.max(0, arenaState.leftHp - dmg);
+  updateArenaHpUI();
+  triggerArenaAttackAnimation('right', 'fire', `こうげき ${dmg}！`);
+  shakeElement('arena-word-box');
+  document.getElementById('arena-battle-log').textContent = `💦 時間切れ！ ${dmg} ダメージを受けた！`;
+
+  if (arenaState.leftHp <= 0) {
+    stopArenaTimer();
+    setTimeout(() => {
+      openBattleMenu();
+      showDialog('💫', 'まけちゃった…', '「ごはん」で漢字をたくさん食べさせてレベルアップしよう！');
+    }, 550);
+    return;
+  }
+
+  if (arenaState.type === 'cpu' || arenaState.type === 'jumon') {
+    arenaState.turnPhase = arenaState.turnPhase === 'attack' ? 'defense' : 'attack';
+  }
+  setTimeout(setupNextArenaTurn, 750);
+}
+
+function handleArenaVictory() {
+  stopArenaTimer();
+  if (arenaState.type === 'raid') {
+    const bonusExp = 50 + arenaState.raidLevel * 25;
+    save.exp += bonusExp;
+    save.gigaChips = (save.gigaChips || 0) + 1;
+    persistSave();
+    setTimeout(() => {
+      openBattleMenu();
+      showDialog(
+        '💠',
+        '協力レイド討伐せいこう！！',
+        `ロボダマ（Lv.${arenaState.raidLevel}）を2人の力で撃破した！\n\n【ごほうび】\n・経験値 +${bonusExp} EXP\n・レイド限定アイテム「💠ギガチップ」ゲット！\n（ギガチップを持つと特別な超合金・究極進化が開放されるよ！）`
+      );
+    }, 550);
+  } else {
+    save.exp += 45;
+    persistSave();
+    setTimeout(() => {
+      openBattleMenu();
+      showDialog('🏆', 'しょうり！！', '見事な漢字バトルだった！\nごほうびに +45 EXP をゲットしたよ！');
+    }, 550);
+  }
+}
+
+// --- (5) おすそわけ2人バトル（ミニゲーム枠） ---
+let shareBattleState = { active: false, p1Score: 0, p2Score: 0, currentWord: null, p1Typed: '', p2Typed: '' };
+
+function startShareBattle() {
+  SFX.tap();
+  shareBattleState = { active: true, p1Score: 0, p2Score: 0, currentWord: null, p1Typed: '', p2Typed: '' };
+  document.getElementById('battle-menu-view').classList.add('hidden');
+  document.getElementById('share-battle-arena').classList.remove('hidden');
+  updateShareStars();
+  nextShareRound();
+}
+
+function exitShareBattle() {
+  SFX.tap();
+  shareBattleState.active = false;
+  openBattleMenu();
+}
+
+function updateShareStars() {
+  document.getElementById('share-p1-stars').textContent = '★'.repeat(shareBattleState.p1Score) + '☆'.repeat(3 - shareBattleState.p1Score);
+  document.getElementById('share-p2-stars').textContent = '★'.repeat(shareBattleState.p2Score) + '☆'.repeat(3 - shareBattleState.p2Score);
+}
+
+function nextShareRound() {
+  if (!shareBattleState.active) return;
+  const pool = KANJI_BANK.filter(k => k.grade <= 3 && k.reading.length <= 4);
+  const w = pool[Math.floor(Math.random() * pool.length)];
+  shareBattleState.currentWord = w;
+  shareBattleState.p1Typed = '';
+  shareBattleState.p2Typed = '';
+
+  const wordHtml = renderColoredWordHtml(w, 'text-lg');
+  document.getElementById('share-p1-word').innerHTML = wordHtml;
+  document.getElementById('share-p2-word').innerHTML = wordHtml;
+  document.getElementById('share-p1-furi').textContent = w.reading;
+  document.getElementById('share-p2-furi').textContent = w.reading;
+  document.getElementById('share-p1-typed').textContent = '・'.repeat(w.reading.length);
+  document.getElementById('share-p2-typed').textContent = '・'.repeat(w.reading.length);
+
+  const dummies = ['あ', 'い', 'う', 'か', 'き', 'く', 'さ', 'し', 'た', 'て', 'と', 'な', 'に', 'は', 'ま', 'る', 'ん'];
+  const chars = [...w.reading.split('')];
+  while (chars.length < 10) {
+    const d = dummies[Math.floor(Math.random() * dummies.length)];
+    if (!chars.includes(d) || chars.length >= 8) chars.push(d);
+  }
+  const shuffled = chars.slice(0, 10).sort(() => Math.random() - 0.5);
+  renderShareKeyGrid('share-p1-keys', shuffled, 1);
+  renderShareKeyGrid('share-p2-keys', shuffled, 2);
+}
+
+function renderShareKeyGrid(containerId, chars, playerNum) {
+  const box = document.getElementById(containerId);
+  box.innerHTML = '';
+  chars.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = ch;
+    btn.className = 'bg-white border-2 border-slate-900 rounded-lg py-1.5 font-extrabold text-sm text-slate-900 active:bg-amber-300 shadow-sm';
+    btn.onclick = () => onShareKeyTap(playerNum, ch);
+    box.appendChild(btn);
+  });
+}
+
+function onShareKeyTap(playerNum, ch) {
+  if (!shareBattleState.active) return;
+  const target = shareBattleState.currentWord.reading;
+  const cur = playerNum === 1 ? shareBattleState.p1Typed : shareBattleState.p2Typed;
+  if (ch === target[cur.length]) {
+    SFX.type();
+    const nextStr = cur + ch;
+    if (playerNum === 1) {
+      shareBattleState.p1Typed = nextStr;
+      document.getElementById('share-p1-typed').textContent = nextStr + '・'.repeat(target.length - nextStr.length);
+    } else {
+      shareBattleState.p2Typed = nextStr;
+      document.getElementById('share-p2-typed').textContent = nextStr + '・'.repeat(target.length - nextStr.length);
+    }
+    if (nextStr === target) {
+      SFX.attack();
+      if (playerNum === 1) shareBattleState.p1Score++;
+      else shareBattleState.p2Score++;
+      updateShareStars();
+      if (shareBattleState.p1Score >= 3 || shareBattleState.p2Score >= 3) {
+        const winner = shareBattleState.p1Score >= 3 ? '🔵 1P（した）' : '🔴 2P（うえ）';
+        shareBattleState.active = false;
+        setTimeout(() => {
+          openBattleMenu();
+          showDialog('🎉', `${winner} のしょうり！`, 'ナイス早打ちバトル！もう1回あそぶ？');
+        }, 300);
+      } else {
+        setTimeout(nextShareRound, 350);
+      }
+    }
+  } else {
+    SFX.wrong();
+  }
+}
+
+/**
+ * ============================================================================
+ * 14. 「ずかん」画面（全27種モンスター図鑑：詳細モーダルで動くドット絵表示！）
+ * ============================================================================
+ */
+function refreshDexScreen() {
+  const totalMon = Object.keys(CREATURES).length;
+  document.getElementById('dex-progress-badge').textContent = `${save.discoveredIds.length} / ${totalMon} 発見`;
+  document.getElementById('dex-kanji-total').textContent = save.eatenKanji.length;
+  document.getElementById('dex-kanji-max').textContent = KANJI_BANK.length;
+  switchDexSubTab('creatures');
+}
+
+function switchDexSubTab(sub) {
+  const btnC = document.getElementById('dex-sub-creatures');
+  const btnK = document.getElementById('dex-sub-kanji');
+  const gridC = document.getElementById('dex-creatures-grid');
+  const contK = document.getElementById('dex-kanji-container');
+
+  if (sub === 'creatures') {
+    btnC.className = 'border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-amber-300 text-slate-900';
+    btnK.className = 'border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-white text-slate-600';
+    gridC.classList.remove('hidden');
+    contK.classList.add('hidden');
+    renderCreatureDexGrid();
+  } else {
+    btnC.className = 'border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-white text-slate-600';
+    btnK.className = 'border-2 border-slate-900 rounded-lg py-1.5 text-xs font-extrabold bg-emerald-300 text-slate-900';
+    gridC.classList.add('hidden');
+    contK.classList.remove('hidden');
+    renderEatenKanjiDex();
+  }
+}
+
+function renderCreatureDexGrid() {
+  const grid = document.getElementById('dex-creatures-grid');
+  grid.innerHTML = '';
+
+  Object.values(CREATURES).forEach((c, i) => {
+    const found = save.discoveredIds.includes(c.id);
+    const card = document.createElement('div');
+    card.className = `border-2 border-slate-900 rounded-xl p-1.5 flex flex-col items-center text-center cursor-pointer transition ${
+      found ? 'bg-white hover:bg-sky-50' : 'bg-slate-200/85'
+    }`;
+
+    const cid = `dex-c-${c.id}`;
+    card.innerHTML = `
+      <div class="w-full flex justify-between text-[9px] font-bold text-slate-500">
+        <span>No.${String(i + 1).padStart(2, '0')}</span>
+        <span>${found ? c.attrLabel.split(' ')[0] : '？'}</span>
+      </div>
+      <canvas id="${cid}" width="64" height="64" class="pixel-canvas w-12 h-12 my-0.5"></canvas>
+      <div class="font-pixel text-[10px] font-bold text-slate-900 truncate w-full">
+        ${found ? c.name : '？？？？？'}
+      </div>
+      <div class="text-[8px] text-slate-500 truncate w-full">${c.stage}</div>
+    `;
+
+    card.onclick = () => {
+      SFX.tap();
+      if (found) {
+        // ご指摘 반영：モーダル上部にそのキャラクターの動くドット絵を表示！
+        showCreatureDetailModal(c);
+      } else {
+        showDialog('🔒', '未発見のモジダマしぃ', `【しんかのヒント】\n${c.hint}`);
+      }
+    };
+
+    grid.appendChild(card);
+    renderPixelSprite(cid, c.id, 0, !found);
+  });
+}
+
+function showCreatureDetailModal(c) {
+  modalSpriteId = c.id;
+  document.getElementById('modal-icon').classList.add('hidden');
+  document.getElementById('modal-sprite-wrap').classList.remove('hidden');
+  renderPixelSprite('modal-sprite-canvas', c.id, spriteFrame);
+
+  document.getElementById('modal-title').textContent = `${c.name}（${c.stage}）`;
+  const statsRow = document.getElementById('modal-stats-row');
+  statsRow.classList.remove('hidden');
+  statsRow.classList.add('flex');
+  statsRow.innerHTML = `
+    <span class="bg-slate-100 px-2 py-0.5 rounded">${c.attrLabel}</span>
+    <span class="text-rose-600">攻${c.atk}</span>
+    <span class="text-sky-600">守${c.def}</span>
+    <span class="text-emerald-600">速${c.spd}</span>
+  `;
+
+  document.getElementById('modal-message').innerText = `${c.desc}\n\n【しんか条件】${c.hint}`;
+  document.getElementById('modal-buttons').innerHTML = `
+    <button onclick="closeModal()" class="btn-3d bg-sky-400 text-slate-900 font-extrabold px-5 py-1.5 rounded-xl text-xs">とじる</button>
+  `;
+  document.getElementById('custom-modal').classList.remove('hidden');
+}
+
+function renderEatenKanjiDex() {
+  const list = document.getElementById('dex-kanji-list');
+  const filterVal = document.getElementById('dex-kanji-grade-filter').value;
+  const rate = Math.round((save.eatenKanji.length / KANJI_BANK.length) * 100);
+  document.getElementById('dex-kanji-rate').textContent = `${rate}% (${save.eatenKanji.length}/${KANJI_BANK.length})`;
+
+  let items = save.eatenKanji;
+  if (filterVal !== 'all') items = items.filter(w => String(w.grade) === filterVal);
+
+  if (items.length === 0) {
+    list.innerHTML = '<div class="text-xs text-slate-400 py-8 text-center w-full">まだこの学年の漢字を食べていないよ！<br>「ごはん」から漢字を食べさせてみよう！</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(w => {
+    const meta = ATTR_META[w.attr] || ATTR_META.fire;
+    return `
+      <div class="bg-white border-2 border-slate-900 rounded-xl px-2 py-1 text-center shadow-sm">
+        <div class="flex items-center justify-between gap-1 text-[8px] font-bold text-slate-500">
+          <span>${w.grade}年</span>
+          <span>${meta.label.split(' ')[0]}</span>
+        </div>
+        <div class="text-sm font-extrabold text-slate-900">${w.display}</div>
+        <div class="text-[9px] font-bold text-sky-700">${w.reading}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+/**
+ * ============================================================================
+ * 15. モーダル＆リセット制御
+ * ============================================================================
+ */
+function showDialog(icon, title, message, buttonsHtml = null) {
+  modalSpriteId = null;
+  document.getElementById('modal-sprite-wrap').classList.add('hidden');
+  document.getElementById('modal-stats-row').classList.add('hidden');
+  document.getElementById('modal-stats-row').classList.remove('flex');
+  document.getElementById('modal-icon').classList.remove('hidden');
+
+  document.getElementById('modal-icon').textContent = icon;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-message').innerText = message;
+  document.getElementById('modal-buttons').innerHTML = buttonsHtml || `
+    <button onclick="closeModal()" class="btn-3d bg-sky-400 text-slate-900 font-extrabold px-5 py-1.5 rounded-xl text-xs">OK</button>
+  `;
+  document.getElementById('custom-modal').classList.remove('hidden');
+}
+
+function closeModal() {
+  SFX.tap();
+  modalSpriteId = null;
+  document.getElementById('custom-modal').classList.add('hidden');
+}
+
+function confirmNewEgg() {
+  SFX.tap();
+  showDialog(
+    '🥚',
+    'あたらしいタマゴから育てる？',
+    'いま育てているモジダマしぃを卒業して、新しいモジダマから育てます。\n（※図鑑・食べた漢字ワザ・ギガチップはすべて引き継がれます！）',
+    `
+      <button onclick="closeModal()" class="btn-3d bg-slate-200 text-slate-800 font-extrabold px-4 py-1.5 rounded-xl text-xs">やめる</button>
+      <button onclick="executeNewEgg()" class="btn-3d bg-indigo-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs">新タマゴへ！</button>
+    `
+  );
+}
+
+function executeNewEgg() {
+  save.creatureId = 'egg';
+  save.exp = 0;
+  save.love = 0;
+  save.stats = { fire: 0, water: 0, wood: 0, metal: 0, mystery: 0 };
+  save.masterChallengeCount = 0;
+  persistSave();
+  closeModal();
+  refreshHomeScreen();
+}
+
+function confirmFullReset() {
+  SFX.tap();
+  showDialog(
+    '⚠️',
+    'すべてのデータをリセット？',
+    '図鑑や食べた漢字も含めて、完全に最初からやり直しますか？',
+    `
+      <button onclick="closeModal()" class="btn-3d bg-slate-200 text-slate-800 font-extrabold px-4 py-1.5 rounded-xl text-xs">やめる</button>
+      <button onclick="executeFullReset()" class="btn-3d bg-rose-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs">完全リセット</button>
+    `
+  );
+}
+
+function executeFullReset() {
+  const modeKeep = save.inputMode;
+  save = JSON.parse(JSON.stringify(initialSaveData));
+  save.inputMode = modeKeep;
+  persistSave();
+  closeModal();
+  refreshHomeScreen();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initCustomFlickPad();
+  refreshHomeScreen();
+});
+</script>
+</body>
+</html>
