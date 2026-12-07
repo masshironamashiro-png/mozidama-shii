@@ -271,6 +271,18 @@
             👑 1026字コンプ特別覚醒！ ▶
           </button>
 
+          <!-- ギガカネしぃ→オメガダマしぃ覚醒バナー -->
+          <button id="home-omega-btn" onclick="triggerOmegaEvolution()"
+            class="hidden relative z-20 mb-1 bg-gradient-to-r from-cyan-300 via-amber-200 to-cyan-300 border-2 border-slate-900 rounded-full px-3 py-0.5 text-[11px] font-extrabold text-slate-900 shadow animate-bounce">
+            💠 ギガチップで究極進化！ ▶
+          </button>
+
+          <!-- 進化準備完了バナー -->
+          <button id="home-ready-evo-btn" onclick="beginEvolutionFlow()"
+            class="hidden relative z-20 mb-1 bg-gradient-to-r from-rose-500 to-amber-500 border-2 border-slate-900 rounded-full px-3 py-0.5 text-[11px] font-extrabold text-white shadow animate-bounce">
+            ✨ しんかできるよ！ すがたをえらぶ ▶
+          </button>
+
           <!-- 吹き出しセリフ -->
           <div id="home-speech" class="relative z-10 max-w-[92%] bg-white border-2 border-slate-900 rounded-2xl px-3 py-1 text-xs sm:text-sm font-bold text-slate-800 shadow-sm mb-1 text-center animate-pop">
             「モジモジ… 中からことばの音が聞こえるよ！」
@@ -545,7 +557,7 @@
         <!-- 進化発生バナー -->
         <div id="res-evo-banner" class="hidden my-2 bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 border-4 border-slate-900 rounded-2xl p-3 animate-bounce">
           <div class="font-pixel text-base font-bold text-rose-600">✨ しんかゲージが いっぱいになった！ ✨</div>
-          <button onclick="startEvolutionCutscene()" class="btn-3d mt-2 bg-rose-500 hover:bg-rose-400 text-white font-extrabold px-5 py-2 rounded-xl text-sm">
+          <button onclick="beginEvolutionFlow()" class="btn-3d mt-2 bg-rose-500 hover:bg-rose-400 text-white font-extrabold px-5 py-2 rounded-xl text-sm">
             しんかを見守る！ ▶
           </button>
         </div>
@@ -1790,14 +1802,14 @@ const CREATURES = {
     id: 'gigakaneshii', name: 'ギガカネしぃ', jCode: 'ぎが', stage: 'レイド進化', attr: 'metal', attrLabel: '💠 超合金型', nextExp: 9999,
     atk: 78, def: 86, spd: 62, maxAtk: 144, maxDef: 160, maxSpd: 118,
     desc: '協力リレーレイドの報酬「💠ギガチップ」の力で超進化した黄金の重装戦士！',
-    hint: '協力リレーレイド勝利報酬「ギガチップ」所持で進化！',
+    hint: '協力リレーレイド報酬「ギガチップ」を1個つかって成熟期から進化！',
     speeches: ['「ギガチップ起動！ ロボダマにも負けない超合金ボディだ！」', '「みんなで力を合わせたレイドの記憶が力になる！」']
   },
   omegadamashii: {
     id: 'omegadamashii', name: 'オメガダマしぃ', jCode: 'おめ', stage: '究極レイド進化', attr: 'mystery', attrLabel: '💠👑 全属性王', nextExp: 9999,
     atk: 88, def: 84, spd: 86, maxAtk: 162, maxDef: 154, maxSpd: 158,
-    desc: 'ギガチップを2個以上集めた真のチームワークの証から生まれる究極のモジダマしぃ！',
-    hint: '協力リレーレイドを2回以上クリアしてギガチップ2個獲得で進化！',
+    desc: 'ギガチップを2個集めた真のチームワークの証から生まれる究極のモジダマしぃ！',
+    hint: 'ギガチップ2個消費で成熟期から進化（またはギガカネしぃから1個で覚醒）！',
     speeches: ['「すべての漢字と友情を統べるオメガの力、ここに極まれり！」', '「キミとならどんな試練も乗り越えられる！」']
   },
   kanjishii: {
@@ -3254,7 +3266,25 @@ function refreshHomeScreen() {
     completeBtn.classList.add('hidden');
   }
 
+  const omegaBtn = document.getElementById('home-omega-btn');
+  if (omegaBtn) {
+    if (save.creatureId === 'gigakaneshii' && (save.gigaChips || 0) >= 1) {
+      omegaBtn.classList.remove('hidden');
+    } else {
+      omegaBtn.classList.add('hidden');
+    }
+  }
+
   const isMax = c.nextExp >= 9999;
+  const readyEvoBtn = document.getElementById('home-ready-evo-btn');
+  if (readyEvoBtn) {
+    if (!isMax && save.exp >= c.nextExp) {
+      readyEvoBtn.classList.remove('hidden');
+    } else {
+      readyEvoBtn.classList.add('hidden');
+    }
+  }
+
   const allStatsMax = atkMaxed && defMaxed && spdMaxed;
   document.getElementById('home-exp-label').textContent = isMax
     ? (allStatsMax ? 'のうりょく限界達成！' : '漢字ごはんで限界まで育成中！')
@@ -3273,10 +3303,12 @@ function refreshHomeScreen() {
   const inhTotal = (save.inheritedStats?.atk || 0) + (save.inheritedStats?.def || 0) + (save.inheritedStats?.spd || 0);
   if (save.eatenKanji.length >= KANJI_BANK.length && save.creatureId !== 'kanjishii') {
     document.getElementById('home-dominant-label').textContent = '👑 1,026字達成！特別覚醒できるよ！';
-  } else if (save.gigaChips > 0 && c.nextExp < 9999) {
-    document.getElementById('home-dominant-label').textContent = '💠 ギガチップ特別進化スタンバイ！';
+  } else if (save.gigaChips > 0 && !isMax && ['metalshii', 'blazeshii', 'aquashii', 'forestshii', 'mysteryshii', 'angelshii', 'hikarishii'].includes(save.creatureId)) {
+    document.getElementById('home-dominant-label').textContent = '💠 ギガチップ特別進化も選べるよ！';
+  } else if (save.masterChallengeCount >= 3 && ['hinoshii', 'mizushii', 'kinoshii', 'kaneshii', 'hatenashii'].includes(save.creatureId)) {
+    document.getElementById('home-dominant-label').textContent = '👑 達人特別進化も選べるよ！';
   } else if (save.love >= 15 && save.creatureId === 'pikoshii') {
-    document.getElementById('home-dominant-label').textContent = '💖 ハート特別進化スタンバイ！';
+    document.getElementById('home-dominant-label').textContent = '💖 ハート特別進化も選べるよ！';
   } else if (inhTotal > 0) {
     document.getElementById('home-dominant-label').textContent = `🥚 累代継承ランク+${inhTotal} (上限UP中)`;
   } else if (sortedAttr[0][1] > 0) {
@@ -4122,7 +4154,11 @@ function evaluateFlickBuffer() {
 
     if (!canFix) {
       SFX.wrong();
-      session.flickBuffer = '';
+      let trimmed = cur.slice(0, -1);
+      while (trimmed.length > 0 && !targetReadings.some(r => r.startsWith(trimmed))) {
+        trimmed = trimmed.slice(0, -1);
+      }
+      session.flickBuffer = trimmed;
       if (feedState.active) {
         if (!feedState.missedThisQ) {
           feedState.missedThisQ = true;
@@ -4132,10 +4168,10 @@ function evaluateFlickBuffer() {
         save.totalMistakes++;
         feedState.combo = 0;
         document.getElementById('play-combo-badge').classList.add('hidden');
-        document.getElementById('play-cheer').textContent = 'よみかたが ちがうみたい！';
+        document.getElementById('play-cheer').textContent = 'おっと！ まちがえた文字だけ消えたよ！';
         shakeElement('word-card');
       } else {
-        document.getElementById('arena-battle-log').textContent = 'よみかたが違う！ 打ち直そう！';
+        document.getElementById('arena-battle-log').textContent = 'おっと！ もういちど入力しよう！';
         shakeElement('arena-word-box');
       }
     }
@@ -4147,47 +4183,162 @@ function evaluateFlickBuffer() {
 
 /**
  * ============================================================================
- * 11. 進化ツリーロジック（全32種・1,026字コンプ特別覚醒対応）
+ * 11. 進化ツリーロジック（全32種・シルエット選択進化・ギガチップ消費対応）
  * ============================================================================
  */
-function resolveNextCreatureId() {
+function getEvolutionOptions() {
   const cur = save.creatureId;
+  const options = [];
+  const addOption = (id, routeLabel, reason, chipCost = 0, isSpecial = false) => {
+    if (!CREATURES[id]) return;
+    if (options.some(o => o.id === id)) return;
+    options.push({ id, routeLabel, reason, chipCost, isSpecial });
+  };
 
-  if (save.eatenKanji.length >= KANJI_BANK.length && cur !== 'kanjishii' && CREATURES[cur]?.stage.includes('完全体')) {
-    return 'kanjishii';
+  if (cur === 'egg') {
+    addOption('pikoshii', '🐣 たんじょう', 'モジダマがふ化するよ！', 0, false);
+    return options;
   }
-  if (save.gigaChips >= 2 && cur === 'gigakaneshii') return 'omegadamashii';
-  if (save.gigaChips >= 1 && ['metalshii', 'blazeshii', 'aquashii', 'forestshii', 'mysteryshii'].includes(cur)) {
-    return 'gigakaneshii';
-  }
-
-  if (cur === 'egg') return 'pikoshii';
 
   const sorted = Object.entries(save.stats).sort((a, b) => b[1] - a[1]);
   const topAttr = sorted[0][1] > 0 ? sorted[0][0] : 'fire';
 
   if (cur === 'pikoshii') {
-    if (save.love >= 15) return 'lovelyshii';
     const map = { fire: 'hinoshii', water: 'mizushii', wood: 'kinoshii', metal: 'kaneshii', mystery: 'hatenashii' };
-    return map[topAttr] || 'hinoshii';
+    const normalId = map[topAttr] || 'hinoshii';
+    const attrMeta = ATTR_META[topAttr] || ATTR_META.fire;
+    addOption(normalId, `${attrMeta.label} 通常ルート`, 'いちばん多く食べた漢字のぞくせい', 0, false);
+    if (save.love >= 15) {
+      addOption('lovelyshii', '💖 特別（なでなで）', `なでなで ${save.love}回 達成で開放！`, 0, true);
+    }
+    return options;
   }
 
   if (['hinoshii', 'mizushii', 'kinoshii', 'kaneshii', 'hatenashii', 'lovelyshii'].includes(cur)) {
-    if (save.masterChallengeCount >= 3 && cur !== 'lovelyshii') return 'hikarishii';
-    if (save.love >= 30) return 'angelshii';
     const stage2Map = {
       hinoshii: 'blazeshii', mizushii: 'aquashii', kinoshii: 'forestshii',
       kaneshii: 'metalshii', hatenashii: 'mysteryshii', lovelyshii: 'angelshii'
     };
-    return stage2Map[cur] || 'blazeshii';
+    const normalId = stage2Map[cur] || 'blazeshii';
+    addOption(normalId, '✨ 通常ルート', `${CREATURES[cur].name}の正統進化`, 0, false);
+    if (save.masterChallengeCount >= 3 && cur !== 'lovelyshii') {
+      addOption('hikarishii', '👑 特別（達人モード）', `達人モード ${save.masterChallengeCount}回 クリアで開放！`, 0, true);
+    }
+    if (save.love >= 30 && normalId !== 'angelshii') {
+      addOption('angelshii', '💖 特別（なでなで）', `なでなで ${save.love}回 達成で開放！`, 0, true);
+    }
+    return options;
   }
 
   const stage3Map = {
     blazeshii: 'kaenryushii', aquashii: 'kaioushii', forestshii: 'jukaioushii',
     metalshii: 'kuroganeshii', mysteryshii: 'akashicshii', angelshii: 'seraphishii',
-    hikarishii: 'kouteishii', gigakaneshii: 'omegadamashii'
+    hikarishii: 'kouteishii'
   };
-  return stage3Map[cur] || cur;
+  if (stage3Map[cur]) {
+    addOption(stage3Map[cur], '🌟 通常ルート（完全体）', `${CREATURES[cur].name}の最終進化`, 0, false);
+  }
+  if ((save.gigaChips || 0) >= 1 && ['metalshii', 'blazeshii', 'aquashii', 'forestshii', 'mysteryshii'].includes(cur)) {
+    addOption('gigakaneshii', '💠 特別（ギガチップ1個消費）', `ギガチップを1個つかって超進化！（所持:${save.gigaChips}）`, 1, true);
+  }
+  if ((save.gigaChips || 0) >= 2 && ['metalshii', 'blazeshii', 'aquashii', 'forestshii', 'mysteryshii', 'angelshii', 'hikarishii'].includes(cur)) {
+    addOption('omegadamashii', '💠👑 究極（ギガチップ2個消費）', `ギガチップを2個つかって究極進化！（所持:${save.gigaChips}）`, 2, true);
+  }
+  if (cur === 'gigakaneshii' && (save.gigaChips || 0) >= 1) {
+    addOption('omegadamashii', '💠👑 究極（ギガチップ1個消費）', `ギガチップを1個つかって究極覚醒！`, 1, true);
+  }
+
+  return options;
+}
+
+function resolveNextCreatureId() {
+  const opts = getEvolutionOptions();
+  return opts[0]?.id || save.creatureId;
+}
+
+function beginEvolutionFlow() {
+  SFX.tap();
+  const options = getEvolutionOptions();
+  if (!options.length) return;
+  if (options.length === 1) {
+    startEvolutionCutscene(options[0].id, options[0].chipCost || 0, 'normal');
+    return;
+  }
+  showEvolutionChoiceModal(options);
+}
+
+function showEvolutionChoiceModal(options) {
+  modalSpriteId = null;
+  document.getElementById('modal-sprite-wrap').classList.add('hidden');
+  document.getElementById('modal-stats-row').classList.add('hidden');
+  document.getElementById('modal-stats-row').classList.remove('flex');
+
+  const iconEl = document.getElementById('modal-icon');
+  iconEl.classList.remove('hidden');
+  iconEl.textContent = '✨';
+  document.getElementById('modal-title').textContent = 'どの姿に進化する？';
+  document.getElementById('modal-message').textContent = '特別な条件も満たしているよ！シルエットを見て進化先をえらぼう！';
+
+  const extra = document.getElementById('modal-extra-area');
+  extra.classList.remove('hidden');
+  extra.innerHTML = `
+    <div class="space-y-2">
+      ${options.map((opt, idx) => {
+        const target = CREATURES[opt.id];
+        const isKnown = save.discoveredIds.includes(opt.id);
+        const cardStyle = opt.isSpecial
+          ? 'bg-gradient-to-r from-amber-50 to-rose-50 hover:from-amber-100 hover:to-rose-100 border-amber-500'
+          : 'bg-sky-50 hover:bg-sky-100 border-slate-900';
+        const badgeStyle = opt.isSpecial
+          ? 'bg-amber-300 text-slate-900 border border-slate-900'
+          : 'bg-sky-500 text-white';
+        const knownLabel = isKnown
+          ? `<span class="text-[10px] font-bold text-slate-600">📖 図鑑済（${target.name}）</span>`
+          : `<span class="text-[10px] font-extrabold text-rose-600">🆕 まだ見たことがない姿（？？？）</span>`;
+        return `
+          <button type="button" onclick="closeModal(); startEvolutionCutscene('${opt.id}', ${opt.chipCost || 0}, 'normal')"
+            class="w-full text-left border-2 ${cardStyle} rounded-xl p-2 flex items-center gap-2.5 transition active:scale-[0.98] shadow-sm">
+            <div class="w-14 h-14 bg-white border-2 border-slate-900 rounded-xl flex items-center justify-center shrink-0">
+              <canvas id="evo-choice-canvas-${idx}" width="48" height="48" class="pixel-canvas w-12 h-12"></canvas>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1 flex-wrap mb-0.5">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${badgeStyle}">${opt.routeLabel}</span>
+              </div>
+              <div class="truncate">${knownLabel}</div>
+              <div class="text-[10px] text-slate-600 font-bold mt-0.5 leading-snug">${opt.reason}</div>
+            </div>
+            <span class="text-xs font-extrabold text-slate-500 shrink-0">▶</span>
+          </button>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  document.getElementById('modal-buttons').innerHTML = `
+    <button onclick="closeModal()" class="btn-3d bg-slate-200 text-slate-800 font-extrabold px-5 py-1.5 rounded-xl text-xs">あとでえらぶ</button>
+  `;
+  document.getElementById('custom-modal').classList.remove('hidden');
+
+  setTimeout(() => {
+    options.forEach((opt, idx) => {
+      renderPixelSprite(`evo-choice-canvas-${idx}`, opt.id, 0, true);
+    });
+  }, 0);
+}
+
+function triggerOmegaEvolution() {
+  if (save.creatureId !== 'gigakaneshii' || (save.gigaChips || 0) < 1) return;
+  SFX.tap();
+  showDialog(
+    '💠',
+    'オメガダマしぃへ究極覚醒！',
+    `ギガチップを1個消費して、ギガカネしぃを究極の姿「オメガダマしぃ」へ覚醒させますか？（残り：${save.gigaChips}個 → ${save.gigaChips - 1}個）`,
+    `
+      <button onclick="closeModal()" class="btn-3d bg-slate-200 text-slate-800 font-extrabold px-4 py-1.5 rounded-xl text-xs">あとで</button>
+      <button onclick="closeModal(); startEvolutionCutscene('omegadamashii', 1, 'normal')" class="btn-3d bg-cyan-400 text-slate-900 font-extrabold px-4 py-1.5 rounded-xl text-xs">💠 究極覚醒する！</button>
+    `
+  );
 }
 
 function triggerCompleteEvolution() {
@@ -4199,7 +4350,7 @@ function triggerCompleteEvolution() {
     `小学校で習う漢字をすべて食べた奇跡の力で、「カンジオーしぃ」へ特別覚醒できます！\n覚醒しますか？`,
     `
       <button onclick="closeModal()" class="btn-3d bg-slate-200 text-slate-800 font-extrabold px-4 py-1.5 rounded-xl text-xs">あとで</button>
-      <button onclick="closeModal(); startEvolutionCutscene('kanjishii')" class="btn-3d bg-amber-400 text-slate-900 font-extrabold px-4 py-1.5 rounded-xl text-xs">👑 特別覚醒する！</button>
+      <button onclick="closeModal(); startEvolutionCutscene('kanjishii', 0, 'complete')" class="btn-3d bg-amber-400 text-slate-900 font-extrabold px-4 py-1.5 rounded-xl text-xs">👑 特別覚醒する！</button>
     `
   );
 }
@@ -4207,18 +4358,24 @@ function triggerCompleteEvolution() {
 function debugInstantEvolve() {
   const cur = CREATURES[save.creatureId];
   if (cur.nextExp >= 9999) {
+    if (save.creatureId === 'gigakaneshii' && (save.gigaChips || 0) >= 1) {
+      triggerOmegaEvolution();
+      return;
+    }
     showDialog('👑', 'すでに最終形態！', 'さいこうランクまで進化しているよ！漢字ごはんで限界値★MAXまで育てたり、「🥚新タマゴ」で累代継承してみよう！');
     return;
   }
   save.exp = cur.nextExp;
-  startEvolutionCutscene();
+  beginEvolutionFlow();
 }
 
-function startEvolutionCutscene(forcedTargetId = null) {
+function startEvolutionCutscene(forcedTargetId = null, chipCost = 0, evoMode = null) {
   const oldId = save.creatureId;
   const oldData = CREATURES[oldId];
   const nextId = forcedTargetId || resolveNextCreatureId();
   const nextData = CREATURES[nextId];
+  const isCompleteEvo = evoMode === 'complete' || nextId === 'kanjishii';
+  const isFusionEvo = evoMode === 'fusion' || (!evoMode && forcedTargetId && CREATURES[forcedTargetId]?.stage === '合体進化');
 
   switchTab('evolution');
   const flash = document.getElementById('evo-flash');
@@ -4227,9 +4384,9 @@ function startEvolutionCutscene(forcedTargetId = null) {
 
   flash.classList.add('hidden');
   resBox.classList.add('hidden');
-  statusText.textContent = forcedTargetId === 'kanjishii'
+  statusText.textContent = isCompleteEvo
     ? '👑 1,026字の言霊が ひとつに集まる……！'
-    : (forcedTargetId ? '🧬 2つのモジダマしぃが がったいする……！' : `おや！？ ${oldData.name} の ようすが……！`);
+    : (isFusionEvo ? '🧬 2つのモジダマしぃが がったいする……！' : `おや！？ ${oldData.name} の ようすが……！`);
 
   renderPixelSprite('evo-canvas', oldId, 0);
   SFX.evolve();
@@ -4246,6 +4403,9 @@ function startEvolutionCutscene(forcedTargetId = null) {
     clearInterval(blinkInterval);
     flash.classList.add('hidden');
 
+    if (chipCost > 0) {
+      save.gigaChips = Math.max(0, (save.gigaChips || 0) - chipCost);
+    }
     save.creatureId = nextId;
     save.exp = 0;
     if (!save.discoveredIds.includes(nextId)) {
@@ -4257,9 +4417,9 @@ function startEvolutionCutscene(forcedTargetId = null) {
     persistSave();
 
     renderPixelSprite('evo-canvas', nextId, 0);
-    statusText.textContent = forcedTargetId === 'kanjishii'
+    statusText.textContent = isCompleteEvo
       ? '👑 でんせつ覚醒 せいこう！！ 👑'
-      : (forcedTargetId ? '🧬 がったいしんか せいこう！！ 🧬' : '✨ しんか せいこう！！ ✨');
+      : (isFusionEvo ? '🧬 がったいしんか せいこう！！ 🧬' : '✨ しんか せいこう！！ ✨');
     document.getElementById('evo-new-stage').textContent = `${nextData.stage} / ${nextData.attrLabel}`;
     document.getElementById('evo-new-name').textContent = nextData.name;
     document.getElementById('evo-new-desc').textContent = nextData.desc;
@@ -4386,7 +4546,7 @@ function tryJumonFusion() {
     `漢字の偏と旁が合わさるように合体して\n「${targetC.name}（${targetC.attrLabel}）」へ進化しますか？`,
     `
       <button onclick="closeModal()" class="btn-3d bg-slate-200 text-slate-800 font-extrabold px-4 py-1.5 rounded-xl text-xs">やめる</button>
-      <button onclick="closeModal(); startEvolutionCutscene('${fusionId}')" class="btn-3d bg-fuchsia-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs">合体進化する！</button>
+      <button onclick="closeModal(); startEvolutionCutscene('${fusionId}', 0, 'fusion')" class="btn-3d bg-fuchsia-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs">合体進化する！</button>
     `
   );
 }
@@ -4949,7 +5109,7 @@ function finishArenaBattle(won, isDraw = false) {
   const msg = `${isDraw ? '互角の勝負だったね！' : (won ? '漢字パワーでみごと勝利したよ！' : 'ごはんを食べて能力やワザを増やして再挑戦しよう！')}\n+${expGain} EXP ゲット！${extraMsg}`;
 
   const evoBtnHtml = canEvolveNow
-    ? `<button onclick="closeModal(); startEvolutionCutscene()" class="btn-3d bg-rose-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs">✨ 進化へ進む！</button>`
+    ? `<button onclick="closeModal(); beginEvolutionFlow()" class="btn-3d bg-rose-500 text-white font-extrabold px-4 py-1.5 rounded-xl text-xs">✨ 進化へ進む！</button>`
     : '';
 
   showDialog(
@@ -5416,6 +5576,7 @@ function executeNewEggGeneration(nextAtk, nextDef, nextSpd) {
   save.creatureId = 'egg';
   save.exp = 0;
   save.love = 0;
+  save.masterChallengeCount = 0;
   save.stats = { fire: 0, water: 0, wood: 0, metal: 0, mystery: 0 };
   if (!save.discoveredIds.includes('egg')) save.discoveredIds.push('egg');
   persistSave();
